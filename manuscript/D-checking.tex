@@ -1,0 +1,77 @@
+\section{Checking the proof}\label{app:checking}
+
+\subsection{Versions}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lean & 4.36.0, commit \nolinkurl{611c117bfaf7}\\
+Mathlib & commit \nolinkurl{fc4f59e577fe}\\
+Proof of Theorems A and B & project commit \nolinkurl{7069a34a}\\
+Continuous time, first form & project commit \nolinkurl{426ab3fa}\\
+Theorems D and E & project commit \nolinkurl{92336fc9}\\
+Lean source files in the release & \numModules\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Commands}
+In the folder of the release:
+\begin{lstlisting}[language={}]
+lake exe cache get
+lake build
+\end{lstlisting}
+The first command fetches the Mathlib cache. The second builds the default target, \nolinkurl{Paper}, with its dependencies and the axiom checks described in Section~\ref{sec:formal}. To inspect both a proved declaration and the proposition it proves, save the following as \nolinkurl{Inspect.lean} and run \lstinline|lake env lean Inspect.lean| in the same folder.
+\begin{lstlisting}
+import Paper
+#check @Memory.theoremA
+#print Memory.TheoremA
+#print Memory.TheoremB
+#check @Memory.theoremD
+#print Memory.TheoremD
+#print Memory.TheoremE
+#print Memory.TheoremE'
+#print axioms Memory.theoremA
+#print axioms Memory.theoremB
+#print axioms Memory.theoremD
+#print axioms Memory.theoremE
+#print axioms Memory.theoremE'
+#print axioms Mathathon.P18.exists_positiveRates_two_invariant_measures
+\end{lstlisting}
+
+\subsection{Our run}
+The line and ring theorems were first checked with Lean's kernel in the project, at revision \nolinkurl{7069a34a}. Revision \nolinkurl{426ab3fa} added the theorem on continuous time, with a function that tends to zero in place of the power $t^{-c}$. Theorem~D in the form given here and Theorem~E are in revision \nolinkurl{92336fc9}. By a comparison of source hashes, 6,345 of the \numModules\ files of the release are identical with files of the first revision, a further 48 with files of the second, and a further 43 with files of the third. The other three, \texttt{Paper.lean}, \texttt{Paper/Results.lean} and \texttt{Paper/Examples.lean}, differ from the third revision only in names and presentation.
+
+\buildreport
+
+On the same day \texttt{lake comparator} was run on the compiled files of this run, in its sandbox. It compared the six theorems and all definitions in their statements with \texttt{comparator/Challenge.lean}, checked the axioms, replayed the proof through Lean's kernel in 25 minutes, and accepted it. The folder \texttt{comparator} contains the files, the commands and the output.
+
+On 26 December the second version of the release, in the module format (Section~\ref{sec:formal}), was compiled. All of its 6,441 files were built from source in 74 minutes, with the parts of Mathlib that had been compiled the day before. Then \texttt{lake comparator} was run in its sandbox with \texttt{con-ron} as a further kernel. Both \texttt{con-ron} and Lean's kernel replayed the whole proof, 167,191 declarations by the count of \texttt{con-ron}, and accepted it. This took 35 minutes. The second version names the files whose wording was changed for \texttt{con-ron}.
+
+\subsection{The size of the constants}\label{app:constants}
+
+The parameters $a$ and $R$ of the hierarchy (Section~\ref{sec:count} and item~P1 of Appendix~\ref{app:departures}) are only required to be large enough. In the formal proof the requirements are generous. One of them contains the round number $2^{2^{200}}$ (\lean{Lift21.spare}), chosen for convenience, which exceeds all other needs. The following bounds are consequences of the conditions $a^2\ge2^{2^{200}}$ and $R\ge a^3(a+1)$, computed by hand.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Bound\\
+\midrule
+$a$ & at least $2^{2^{199}}$\\
+$R$ & at least $2^{2^{201}}$\\
+bits for the address of a cell in its colony, level $1$ & more than $2^{202}\approx6\cdot10^{60}$\\
+number of states of a cell & more than $2^{2^{202}}$\\
+threshold $\delta$ of Theorem~A & less than $2^{-2^{210}}$\\
+smallest ring in Theorem~B & $N_0>2^{2^{206}}$\\
+exponent base in \eqref{eq:h0} & $1<c_2<1+3\cdot10^{-31}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+We made no attempt to reduce them.
+
+\subsection{What a reader has to trust}
+\begin{enumerate}
+\item The kernel of Lean and the computer on which it runs.
+\item The definitions in Mathlib of measures, integrals, products and real powers.
+\item The match between the two files \texttt{Paper/Statements.lean}, \texttt{Paper/\allowbreak Continuous\allowbreak Statement.lean} and Section~\ref{sec:results}, and for Corollary~C the match with the state space and transition kernel in Problem~18.
+\item For the claim that these are \Gacs's theorems: the comparison in Appendix~\ref{app:audit}.
+\end{enumerate}
+The explanatory arguments, the interpretation of the source paper and the comparison of file hashes are separate from the Lean proofs. A successful build alone cannot certify those comparisons.

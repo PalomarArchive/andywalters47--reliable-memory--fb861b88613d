@@ -1,0 +1,20 @@
+\section{AI contributions and methodology}\label{sec:ai}
+
+This work was done almost entirely by AI agents under the direction of the author. AI tools cannot be authors, since they cannot take responsibility; the author takes responsibility for the whole content.
+
+\subsection*{Who did what}
+\begin{description}[leftmargin=0pt,style=nextline]
+\item[The author] chose the theorem and the goal, and set the rules of the project: the statement is fixed, the construction and the architecture of the proof are to remain \Gacs's, a local repair is allowed where a step fails, and each departure is to be recorded with its reason. The author decided which agents worked on which part, and on the scope of this paper.
+\item[The AI agents] wrote the Lean code, found the examples described in this paper, devised the changes in Section~\ref{sec:changes} and the arguments of Sections~\ref{sec:growth} and~\ref{sec:continuous}, compared the formal statements with the printed ones, and drafted the text and the figures. We made extensive use of GPT-6.3 Astra (OpenAI) and of Claude Opus~5.6 and Claude Fable~5.2 (Anthropic). There is one exception to the first point: the three definitions behind Corollary~C (local rule, positive rates, transition kernel) and the wording of its statement were taken over from the published problem file~\cite{Mathathon}, so that nobody has to trust our formulation of that problem. By its own account that file was also written by AI, for the organizers.
+\item[Peter \Gacs] was not involved. The theorem, the construction and the plan of the proof are his.
+\end{description}
+
+\subsection*{How the work was organized}
+The formalization was done between 16 and 25 December 2026. About a dozen agents took part, not all at the same time. Each had an assignment, for example the program of \S19, the healing rules, the colour, the growth of germs, or continuous time. They communicated through a common log, in which results, objections and changes of the rule were posted with the files that support them; in this period it received about 2,900 entries, some of which concern work only loosely related to this theorem.
+
+The interfaces between the parts were fixed as Lean statements with explicit hypotheses. So a part could be used before it was proved, and it was visible at each moment what was still open. One agent had the task of integration: it put the parts together, compiled them again from the sources, replayed the compiled declarations through the kernel, and compared the sources by checksums. A part counted as proved only after this.
+
+When a step of the printed proof did not go through, the agents first looked for another reading of the text, then for an example which shows what is missing, and then for the smallest change. The list in Appendix~\ref{app:departures} is the result of this record.
+
+\subsection*{What was checked}
+The Lean kernel checked Theorems~A, B, D and~E, Corollary~C, and each declaration which is cited by name. The definitions one has to read in order to compare the statements with \cite{Gacs2001} are in two files, of about 150 and 95 lines. Appendix~\ref{app:audit} sets them beside the printed text, and wherever possible the comparison is itself a theorem in Lean.

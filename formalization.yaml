@@ -1,0 +1,138 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Gács's theorem on reliable memory in one dimension, and the positive rates conjecture"
+  description: >-
+    A formal proof of two theorems of Peter Gács on reliable memory in one-dimensional probabilistic cellular automata.
+    Theorem 3.1 says that there is a nearest-neighbour automaton on the infinite line which, started with all cells in the
+    same state, keeps a message for ever in the presence of noise: for every c > 1 there is an automaton for which a read at
+    any given site and time n ≥ 1 is wrong with probability less than n^(-c) + C ε, for all noise of a sufficiently small
+    level ε, including noise that depends on the past. One automaton also serves all large finite rings, with a bound which
+    contains the time. Theorem 3.2, on continuous time, is proved for independent cells: one matrix of transition rates keeps
+    a message under every small perturbation of the rates, with the bound t^(-c) + C ε. A short addition, not stated in the
+    source, makes the error at most ε^β at each specified site and time, for any given β < 1. As a corollary there is a
+    one-dimensional nearest-neighbour automaton with positive rates and two different invariant probability measures, which
+    refutes the positive rates conjecture. The theorems, the construction and the plan of the proof are those of Gács; the
+    automaton is a modified version of his.
+  authors:
+    - "Andy Walters"
+  license: "CC0-1.0"
+  responsible_maintainers:
+    - "Andy Walters"
+
+classification:
+  arxiv: ["math.PR", "nlin.CG"]
+  msc2020: ["60K35", "68Q80", "37B15", "82C22"]
+
+sources:
+  - title: "Reliable cellular automata with self-organization"
+    authors: ["Peter Gács"]
+    id: "arXiv:math/0003117v2"
+    type: "paper"
+    location: "https://arxiv.org/abs/math/0003117v2 (2024 revision); first published in J. Statist. Phys. 103 (2001), doi:10.1023/A:1004823720305"
+    relationship: "formalizes"
+    note: >-
+      Theorems A and B are Theorem 3.1, and Theorem D is Theorem 3.2 for independent cells. The construction is his, with the
+      changes listed under fidelity. Theorem E is an addition.
+    author_endorsement: "not-contacted"
+  - title: "Mathathon, Problem 18 (positive rates), Lean problem file P18_PositiveRates.lean"
+    type: "other"
+    location: "https://github.com/SAIRcompetition/mathathon-judge, revision 11b4c9ff895b773eba735e8e656fb961d811df8f"
+    relationship: "formalizes"
+    note: >-
+      The three definitions LocalRule, PositiveRates and transitionKernel and the statement of the corollary are taken over
+      from this file, which is under the Apache License 2.0. It contains no proof.
+    license: "Apache-2.0"
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Proved: Theorem 3.1 for memory, on the line and on rings with N ≥ N₀ cells; Theorem 3.2 for independent cells in
+    continuous time; the bound ε^β at all times, in discrete and in continuous time; and the refutation of the positive rates
+    conjecture. Not claimed: Theorem 3.3 and Theorems 7.4 to 7.6 of the source, its results on computation, and the general
+    forms of the lemmas in Sections 15 to 21 beyond what the listed theorems need.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6.3 Astra", "Claude Opus 5.6", "Claude Fable 5.2"]
+      framework: "several AI coding agents with a common log"
+      tool_setup: >-
+        About a dozen agents, not all at the same time, wrote all Lean code. Each had an assignment. The interfaces between
+        the parts were fixed as Lean statements with explicit hypotheses, and one agent put the parts together and compiled
+        them again from the sources.
+      cost:
+        wall_time: "16 to 25 December 2026"
+        spend_usd: "not tracked"
+        hardware: "a Mac and a rented AWS server"
+  spend_usd: "not tracked"
+  notes: >-
+    The author chose the theorem and the goal, set the rules of the project (fixed statement, the construction and proof
+    architecture of Gács, local repairs only where a step does not go through, a record of each departure), assigned the work
+    to the agents, and takes responsibility for the whole content. The agents wrote the proofs, found the counterexamples to
+    auxiliary steps, devised the changes, and compared the formal statements with the printed ones.
+
+fidelity:
+  divergences: >-
+    (1) Noise. The formal noise condition covers noise which depends on the whole past; for a deterministic matrix it is
+    Definition 2.19 of the source. The past at time n includes the row at time n.
+    (2) Rings. The bound for finite space contains the time as a factor, C n ε^h₀(N) with h₀(N) = c₂^√(log N), and the term
+    C N^(-c), and holds for N ≥ N₀. The sentence on p. 21 of the source does not show the time; the bound on p. 220 does. The
+    repository proves that the time cannot be left out (Paper/Results.lean).
+    (3) Continuous time. Theorem D is proved for independent cells, with one rate matrix for all small ε. The generalization
+    of Theorem 3.1 to all primitive media with variable periods (7.4) is not proved. The process is defined by the convergence
+    of the discrete approximations at finitely many places and times, and its existence and uniqueness are proved for starts
+    with the same state in all cells.
+    (4) The machine. The rule for the competition of colonies in the growth phase (Section 14.4) is modified, and the proof of
+    growth in Section 21 is new. Healing, mail, parameters, window sizes and several auxiliary statements are adjusted.
+    (5) Theorem E is not stated in the source.
+    The appendix "Departures from the printed proof" of the accompanying paper lists all differences known to us.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "AI agents of the project other than those who wrote the respective parts"
+  notes: >-
+    AI agents compared the formal definitions and statements with the printed text, looked for vacuous hypotheses and compiled
+    all files again from the sources in an empty directory. Paper/Noise.lean shows that the noise classes are not empty.
+
+alignment:
+  namespace: "Memory"
+  statements:
+    - source: "Theorem 3.1, infinite line"
+      lean: "Memory.theoremA"
+      module: "Paper.Results"
+      status: "proved"
+      note: "For every c > 1, with f(t) = t^(-c). Both for noise that depends on the past and for perturbed matrices."
+    - source: "Theorem 3.1, with finite space"
+      lean: "Memory.theoremB"
+      module: "Paper.Results"
+      status: "proved"
+      note: "One matrix and one set of constants for the line and all rings with N ≥ N₀. The ring bound contains the time."
+    - source: "Theorem 3.2"
+      lean: "Memory.theoremD"
+      module: "Paper.SmallNoise"
+      status: "proved"
+      note: "Independent cells in continuous time, for every c > 0, under every ε-perturbation of the rates."
+    - source: "not in the source"
+      lean: "Memory.theoremE"
+      module: "Paper.SmallNoise"
+      status: "proved"
+      note: "For every β < 1 the error is at most ε^β at each site and time, in discrete time on the line."
+    - source: "not in the source"
+      lean: "Memory.theoremE'"
+      module: "Paper.SmallNoise"
+      status: "proved"
+      note: "The same in continuous time."
+    - source: "Mathathon, Problem 18"
+      lean: "Mathathon.P18.exists_positiveRates_two_invariant_measures"
+      module: "Paper.Results"
+      status: "proved"
+      note: "Two different invariant measures for one automaton with positive rates."
+
+acknowledgements: "Peter Gács, whose theorem and construction this is; the authors of Lean and Mathlib."

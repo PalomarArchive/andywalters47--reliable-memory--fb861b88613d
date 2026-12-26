@@ -1,0 +1,23 @@
+name = "gacs_memory"
+defaultTargets = ["Paper", "Solution"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+# What is claimed, from Mathlib only, and the module which proves it (`lake comparator`).
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+# The results of the paper. Start at Paper/Statements.lean.
+[[lean_lib]]
+name = "Paper"
+
+# The proof. The two-digit numbers in module names are dates in December 2026.
+[[lean_lib]]
+name = "Library"
+roots = ["Alternating23", "Anchor22", "Apart24", "Aperture22", "Arm24", "Band21", "Band24", "Barrier21", "Basin23", "Bind22", "Blackout22", "Blank22", "Break22", "Calm24", "Centre22", "Chan", "Channel", "CheckAttempt25", "CheckCarry25", "CheckFlow25", "CheckLine25", "CheckMove25", "CheckSeed25", "CheckStep25", "CheckStrong32", "CheckZero25", "Cone22", "Cont", "Cont32", "Cover21", "Crest23", "Cross22", "Cut22", "Dawn22", "Debit22", "Deep23", "Delay22", "Door22", "Door24", "Dry21", "Estuary23", "Exit21", "Filled24", "Finish", "Fork21", "Four22", "FullStatement", "Gacs", "Groups24", "Harbor23", "Inlet23", "Keep24", "Lane22", "Lantern23", "Latch24", "Late24", "Loss21", "Mail24", "Mass22", "Middle22", "Mine", "Native22", "Onset22", "OpenBand23", "Pace22", "Passage22", "Phase22", "Ports", "Post21", "Power32", "Provenance22", "Quiet23", "Race", "Race33", "Reach22", "Recall22", "Recent22", "Recentre24", "Relay24", "Release22", "Renewal21", "Reset21", "Restored23", "Result24", "Return21", "RingEnd", "RingNoise", "RingShift", "RingStrips", "RingTarget", "Sending24", "Sent24", "Shoal23", "Short22", "Shoulder22", "Sided24", "Sound23", "Soundings23", "Span22", "Spent21", "Spring22", "Stamp23", "Steady24", "Strong32", "Suffix23", "Sunrise23", "Survey23", "Tide23", "Told24", "Twin22", "Unsound24", "View24", "Voice24", "Vote", "Wait", "Wake22", "Window24", "Zero22"]

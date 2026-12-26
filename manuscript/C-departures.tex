@@ -1,0 +1,142 @@
+\section{Departures from the printed proof}\label{app:departures}
+
+We record the departures identified in comparing this proof with the 2024 revision of~\cite{Gacs2001}. The labels refer to particular readings or uses of the text. They distinguish observations about a proof step from conclusions about the whole construction.
+\begin{description}[leftmargin=6.5em,style=nextline,labelwidth=6em]
+\item[reading] the text admits several readings, and we name ours;
+\item[adjusted] the statement, as we read it, needs a further condition or another constant, and we give the version we use. An example which shows the need for the change is checked in Lean or, where marked by $\dagger$, is a short computation by hand;
+\item[local] there is a configuration in which the printed rule does something undesirable; we do not know whether it can arise in a history of the machine;
+\item[gap] we could not complete the printed argument, and use another one; this says nothing against the printed statement;
+\item[choice] the text leaves the matter open, or our version is only more convenient.
+\end{description}
+The entries are ordered by the sections of the printed paper. The final table gives the formal examples.
+
+{\small
+\begin{longtable}{@{}L{0.055\textwidth}L{0.12\textwidth}L{0.09\textwidth}L{0.645\textwidth}@{}}
+\toprule
+No. & Place & Status & What is different, and why\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{@{}l}{\emph{S. Statements and models}}\\*[2pt]
+S1 & \S2, pp.~12--19 & reading & A discrete history is constant on $[n,n+1)$ and changes at integers. An error at time $n+1$ compares the new state with what the rule prescribes for the states at time $n$. Read literally, two notations for the time of the predecessor on \pp{19} would refer to time $n-1$.\\
+S2 & 2.14, 2.19 & reading & The past at time $n$ includes the row at time $n$ itself. With half-open time intervals alone this is not automatic.\\
+S3 & 3.1, pp.~19--21 & reading & Noise for a probabilistic matrix: Definition~\ref{def:noisy}. For a deterministic matrix we obtain Definition~2.19 with the convention in S2. For fixed matrix perturbations the level in the rectangle bound can increase by a factor $2^q$.\\
+S4 & \pp{21} & reading & The sentence on finite space. The time factor belongs to it: \pp{20} says that a finite system forgets in the end, and the bound on \pp{220} contains the time. We state it in this form (Theorem~B); Proposition~\ref{prop:printed} shows that the time cannot be left out. The term $CN^{-c}$, bounded on \pp{219}, does not occur in the final estimate on \pp{220}.\\
+\addlinespace[5pt]
+\multicolumn{4}{@{}l}{\emph{K. Codes (\S\S4--5)}}\\*[2pt]
+K1 & 4.15--4.17 & adjusted & The inverse of a block code by a sliding decoder. We add a condition which makes the block boundaries recognizable, a marker; the addresses provide it. The list of shifts in 4.15 has one symbol too few.\\
+K2 & pp.~37--38 & reading & The dependence of a local function on a time window: the printed rectangle is empty in one case. We use the window of \pp{38}.\\
+K3 & pp.~43--47 & reading & In an infinite message, unspecified symbols (wildcards) do not determine the initial state as the text uses it. Our messages are fully specified.\\
+K4 & 5.17, \pp{50} & adjusted & The bound for the loss of capacity. We measure the capacity relative to the payload width; in the application this is the same.\\
+K5 & (5.12)--(5.14) & reading & Conventions for the syndromes of the Reed--Solomon code.\\
+\addlinespace[5pt]
+\multicolumn{4}{@{}l}{\emph{T. Trajectories and stopping times (\S7)}}\\*[2pt]
+T1 & 7.3--7.6 & reading & Stopping times are taken at dates of actual updates.\\
+T2 & (7.7), \S7.3 & adjusted & The transfer through an adaptive canonical simulation needs more than the ordinary trajectory bounds. In the example these and the indicated simulation condition hold, but not the target tests. We use the stronger bounds of Section~\ref{sec:prices}.\\
+T3 & Props.~7.11--7.12, \pp{64} & adjusted & Equation (7.11) is part of the definition of a strong trajectory. The claim at issue is that trajectories of the indicated automaton satisfy it. Let a first event have probability $b<1$. Call it $A$. When it is decided, select the sure event with the bound $1$ if $A$ has occurred, and the impossible event with the bound $0$ otherwise. Both selected events occur with probability $\Pro(A)$, while the expected product of the bounds is $b\,\Pro(A)$. In our formal example the two sides are $\tfrac14$ and $\tfrac18$. We use budgets with prices fixed in advance (Section~\ref{sec:prices}).\\
+T4 & Ex.~7.14 & adjusted & The constant in the example of pairs of errors has to be larger. The example is not used.\\
+T5 & 7.19--7.20 & choice & The fresh coin is the last bit of the state. A bit marks the time, so that each step is a visible change.\\
+\addlinespace[5pt]
+\multicolumn{4}{@{}l}{\emph{M. Simulation (\S\S8--9)}}\\*[2pt]
+M1 & 8.1 & choice & The clock of the marching soldiers has the odd modulus $3$. For an even modulus two cells at the distance of half a period can both be permitted to move.\\
+M2 & Thm.~9.1, Def.~9.2 & adjusted & The universal time bound $d\,t$ with scalar input and output tracks depends on the convention of Definition~9.2. The program here uses an explicit time allowance.\\
+M3 & 3.5, 9.3 & choice & Delimiters are kept fixed also by the time-marked version of the standard computer.\\
+M4 & (9.4)--(9.6) & gap & The rule for moving mail at a boundary between colonies: the lane which receives and the lane which sends are served separately.\\
+\addlinespace[5pt]
+\multicolumn{4}{@{}l}{\emph{D. Damage (\S10)}}\\*[2pt]
+D1 & 10.3--10.5 & adjusted$^\dagger$ & With the printed sizes of the windows, damage which remains after the deletion of islands may be invisible in the window of the upper level. We keep the rule of deletion and use larger windows. The ratios of widths and of periods must be at least $240$ and $23$. The constant in \eqref{eq:square} is $676^2$.\\
+D2 & 10.3 & reading & Whether an island is deleted depends on damage a bounded time \emph{later}. So the damage of the upper levels cannot be used in stopping rules as if it was known. All our choices are made from the states of the cells.\\
+D3 & 10.12--10.17 & gap & Tests for the length of the dwell time and for the appearance of new cells: larger windows, and separate treatment of the time $0$. In 10.16(f) a new cell is promised within five periods under stronger conditions, instead of two.\\
+D4 & 10.17, 11.7(b) & choice & At the lowest level a bit marks invalid steps. For the literal map which reads the damage of the lowest level off the states we do not claim 11.7(b).\\
+D5 & 10.12 & reading & The interval $(\sigma-T_\bullet/2,\sigma]$ includes the instant of birth. A newborn then intersects its own neighbourhood, so it cannot qualify as emerging. We use $(\sigma-T_\bullet/2,\sigma)$ for this test.\\
+\addlinespace[5pt]
+\multicolumn{4}{@{}l}{\emph{P. Parameters (\S\S11--12)}}\\*[2pt]
+P1 & (11.9) & choice & $w_k=a^{-k}$ in place of $1/(Rk^2)$, with $R$ divisible by a multiple of a power of $a$. This makes all lengths integers.\\
+P2 & 11.5, \pp{110} & adjusted$^\dagger$ & The numbers which describe a level cannot be written in the space allotted to them, for all levels. Our rule computes them on a tape with a length that is charged.\\
+P3 & \S11 & choice & The work period includes the time for the program, $U=132\,Q\,((2K+1)R\,a^{k+1}+13)$, with $K$ depending on the program only.\\
+P4 & (11.1), \pp{112} & adjusted & Stability at the start for a full period of the first level: a cell changes its state at its first step, so only the colour can be stable.\\
+\addlinespace[5pt]
+\multicolumn{4}{@{}l}{\emph{R. The colony rule (\S\S12--17)}}\\*[2pt]
+R1 & \S12 & choice & Order and ages of the kinds of cells; the timers count down; an exposed cell needs a confirmation before it dies.\\
+R2 & 13.1--13.2 & choice & The width allowed for an island is $21$ cells, that for healing $43$. The local consistency of a colony is maintained by a vote.\\
+R3 & 14.2--14.4 & gap & Death, creation and extension of cells: guards which take account of both neighbours, protection of the edges, and a definite order when two neighbours want the same place.\\
+R4 & \pp{134} & local & Germ cells at the start: a germ of one cell counts as exposed, and with our values of the delays it would be removed before it can make its first offer. The centre is protected while the germ expands.\\
+R5 & 14.17 & local & Freezing of the clocks: on a full line of colonies there is a profile of marks which stays for ever and stops all clocks. The direction of a mark is taken into account in our rule.\\
+R6 & 14.19--14.21 & gap & Healing: a missing middle cell gets no offer from its neighbours. We added an inward offer.\\
+R7 & 14.23, (13.2) & local & Two requests for the adjustment of ages, each of which keeps a colony together, can break it when they are carried out at the same time. We use an exact criterion for gluing.\\
+R8 & 15.1--15.12 & gap & Paths: crossing, detours around an island, the time and distance bounds. The plan is as printed; the cost of a retreating edge is $2p_2$ or $3p_2$ calls per cell instead of one.\\
+R9 & 16.1--16.5 & gap & Cover and attribution. The formal versions give what the later steps need, not the printed claims about all paths and all colonies.\\
+R10 & 17.2 & gap & Healing within a bounded time, with a counter for the time a cell has spent in its place.\\
+R11 & \S12, \S19.12 & choice & The end of the growth phase is at $U-10\,200\,000\,000\,Q$, and the retirement of an unsuccessful arm is changed: marks have a depth, and there is a second exit for wide rows.\\
+\addlinespace[5pt]
+\multicolumn{4}{@{}l}{\emph{C. Program and communication (\S\S18--20)}}\\*[2pt]
+C1 & 18.1 & gap & Delivery of mail across damage: a receiver with five echoes, and a longer wait at the two kinds of arms.\\
+C2 & 19.1--19.5 & choice & Packets of a Reed--Solomon code, with small words processed in parallel; an explicit instruction set.\\
+C3 & 19.7 & gap & The bitwise majority of three words is computed from the three words. Copying one of them, chosen by comparison, is not enough: $110$, $101$, $011$ have the majority $111$.\\
+C4 & 19--20.3 & gap & Decisions (permission to grow, and colour) are stored in four counters at places far apart, and read by a vote.\\
+C5 & 20.8 & gap & A new cell of the upper level appears within five periods; see D3.\\
+C6 & \S\S14, 19 & gap & At a gap between two colours: marks on each side record that an unlike neighbour has been seen; a request against it is held back. A new cell takes the colour of its maker.\\
+\addlinespace[5pt]
+\multicolumn{4}{@{}l}{\emph{G. Self-organization (\S14.4, \S21)}}\\*[2pt]
+G1--G10 & 14.4, 21.9--21.11 & gap & The ten changes in Section~\ref{sec:rulechange}. For G1 a simplified model shows that the printed comparison can lead to a row which repeats for ever (Proposition~\ref{prop:row}).\\
+G11 & 21.12 & gap & Proved for a hole in the colour of the size which can occur in the proof.\\
+G12 & (21.20)--(21.23) & adjusted & The exponents in the recursion for $\sigma_k$. With (21.11) as printed the inequality needs other exponents from the second level on. At levels numbered from $1$, we use $\sigma_k=2e^{-\kappa(k+2)^2}$ and $\theta_k=e^{-\kappa(k+3)^2}$. See \eqref{eq:sigma}.\\
+G13 & \pp{135--136} & adjusted & The choice of the growing side when the arms are equal. In our rule a finished side is left alone (Proposition~\ref{prop:frozen}).\\
+G14 & (21.12)--(21.15) & gap & The number of steps. A step takes the time $10\lambda\tau_2RL_s$, but it is counted without the factor $R$, so there are about $Rk^2$ steps up to a constant factor, not $R^2k^2$. The bound (21.11) then needs a smaller constant in the exponent. This is harmless, since $R$ is large.\\
+G15 & pp.~135--138 & adjusted & Algorithms~14.14 and 14.15 with the choice between equal ends on \pp{136}. In our rule the centre offers on both sides (Proposition~\ref{prop:literal}), and the size of a germ is the number of its cells.\\
+G16 & 21.11, 21.12 & adjusted$^\dagger$ & The time allowed for a colony to appear, which is $T^{\bullet*}$ after the date $t_1$ in the proof of 21.12, and in 21.11 if $t_1=0$. Let homes of size $2Q$ stand side by side at $t_1$, all with the same age, at the beginning of a stage which reaches the end of the growth period just when its growing part would begin. Nothing grows in this stage. It lasts $0.2RQ$ steps of the age, and if all cells are as slow as permitted this is more than the excess $RQT^\bullet$ of $T^{\bullet*}$ over a work period. Then all homes dissolve, and the germs born after them need a full work period. So no colony appears in the time $T^{\bullet*}$, with any rule for the contest. We allow twice this time.\\
+\addlinespace[5pt]
+\multicolumn{4}{@{}l}{\emph{Z. Continuous time (\S\S2.4, 7.3)}}\\*[2pt]
+Z1 & 2.17, 2.18 & reading & The convergence of the discrete approximations is that of the joint laws at finitely many places and times. The text states without proof that the limit exists; we prove it for the starts we need, those with the same state in all cells.\\
+Z2 & 7.3 & choice & The hand of a cell has $N=2^m$ positions instead of $3n$, and the copies are taken at the first move after a switch, not at the $n$-th. In the text the constructed rates $R_n$ are called noisy, which by 2.18 would mean that all rates of a change of state are positive, but most of them are zero.\\
+Z3 & 7.4 & choice & The generalization of Theorem~3.1 to all primitive media with variable periods is not proved. We carry the proof of Theorem~A over to the lowest level given by our clocks only.\\
+Z4 & 7.21 & gap & The deduction of Theorem~3.2. In the proof of 7.3 the number of clock positions depends on the error $\eps$ of the simulated medium. Used as printed, this gives a rate matrix for each tolerance, whereas Definition~3.1 with Definition~2.20 asks for one matrix and all small $\eps$. We prove the latter by following a wrong colour back in time (Section~\ref{sec:continuous}).\\
+\end{longtable}}
+
+\subsection*{The examples}
+The file \texttt{Paper/Examples.lean} collects the formal examples which show where a condition is needed. Nothing in the proofs of Theorems~A, B, D and~E depends on it. The original definitions of \S7, to which the items T2 and T3 refer, are kept for this purpose in the folder \texttt{Gacs/Printed}.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Item & Printed & Declaration\\
+\midrule
+S4 & \pp{21}, finite space & \lean{printedRing\_needs\_time}\\
+K1 & 4.17 & \lean{decoder\_needs\_marker}\\
+K4 & 5.17 & \lean{Example47.nonsummable}\\
+T2 & (7.7) and adaptive transfer & \lean{ordinary\_insufficient}\\
+T3 & Propositions 7.11, 7.12 & \lean{Printed.Seven.obstruction}\\
+T4 & 7.14 & \lean{example714} (the numbers only)\\
+M2 & 9.1 with Definition 9.2 & \lean{Nine.no\_literal91}\\
+D5 & 10.12, birth endpoint & \lean{Ten.no\_emergence}\\
+P4 & (11.1) with 5.11 & \lean{first\_unstable}\\
+R5 & 14.17 & \lean{line\_halts}\\
+R7 & 14.23 & \lean{Fourteen.crossed}\\
+G12 & (21.20)--(21.23) & \lean{original\_pair}\\
+G13 & \pp{135--136} & \lean{Lock.frozen}\\
+G15 & \pp{135--138} & \lean{Literal.never\_grows}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Not claimed in this paper are, among others, Theorems~3.3 and 7.4--7.6 of \cite{Gacs2001}, the results on computation, and the general forms of the lemmas in \S\S15--21 beyond what Theorems~A, B, D and~E need.
+
+\subsection*{Two conventions in the printed growth rule}
+Items~G13 and~G15 concern details of \S14.4 for which the intended meaning is clear. We record what happens when they are read word for word, since a formal rule needs a definite reading.
+
+\emph{The side of the centre.} In Algorithm~14.14 (\pp{138}) a germ cell may offer a new cell only on its own side of the centre, and this side is given by $\operatorname{sign}(\mathit{Addr}-Q/2-0.1)$. So the centre itself belongs to the left side. In Algorithm~14.15 the offer is made only in the direction \emph{Grow-dir}. The centre computes this direction from the two ends of the germ, and if they are equal it chooses the right one (\pp{136}). In a germ of one cell the ends are equal. So its only cell may offer on the left, and wants to grow on the right.
+
+\begin{proposition}[\lean{Literal.never\_grows}]\label{prop:literal}
+Consider a row of latent cells and germs, in which at first no cell makes an offer and each germ consists of its central cell alone, with both recorded ends at the centre and the direction set to the right. New germs are born in the same state. Let the clocks be arbitrary, and also the random bits, the stages, the recorded sizes and the outcome of each contest. If the side of the centre and the choice between equal ends are as above, then every germ has one cell at every time, no cell ever makes an offer, and no cell takes its colour from another.
+\end{proposition}
+
+The proof is an induction on the steps. It does not matter whether the direction is chosen by the addresses of the ends or by their distances from the centre, nor whether it is chosen once or in every stage. The model has the steps of Algorithms~14.12 and 14.14--14.16, birth and death. As a check, \lean{Literal.grows\_otherwise} shows that in the same model germs do grow if the centre may offer on the right. By hand one sees what follows for the memory. In \S21.4 all cells are latent at the start (\pp{217}), and a germ of one cell is removed by the rule \emph{Purge} before it can become a colony. So no colony appears, and noise which does nothing but change colours is never corrected. With this reading the bit is lost; the centre is clearly meant to offer on either side, as it does in our rule. Likewise the size of a germ, given on \pp{135} as the difference of its end addresses, is meant to be $1$ for a germ of one cell.
+
+\emph{The choice of the side.} The largest left arm has $\tfrac52Q$ cells, the largest right arm one cell less. According to \pp{135--136} a home grows on the side of its shorter arm, and on the right if the arms are equal. A home which is finished on the right and lacks one cell on the left has equal arms, and chooses the right side.
+
+\begin{proposition}[\lean{Lock.frozen}]\label{prop:frozen}
+Let $Q\ge2$ be even, and let homes of size $5Q-1$ stand side by side, all finished on the right and one cell short on the left, with correct records. Let the clocks be arbitrary: at each step each cell may keep its state, or record again with an arbitrary bit, or be taken if the printed rule allows it, independently of the others. Then no cell ever changes hands, and no home is ever full.
+\end{proposition}
+
+It is enough that a home leaves a finished side alone, and our rule does this. The row of Proposition~\ref{prop:row} remains with this choice, but there the common clock matters.

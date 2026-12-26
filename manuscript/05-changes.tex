@@ -1,0 +1,71 @@
+\section{What we changed}\label{sec:changes}
+
+The formalization preserves the hierarchical construction of \cite{Gacs2001} and changes several local rules and supporting arguments. Appendix~\ref{app:departures} records the departures we identified. Theorems~A and~B ask for existence of a matrix $P$, so a construction with modified rules can establish these statements. Each comparison with a printed claim depends on the precise reading specified there.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\footnotesize},
+ b/.style={draw,minimum height=9mm,align=center,inner sep=2pt,text width=22mm}]
+ \node[b,fill=white](a) at (0,0){models\\ \S\S2--4};
+ \node[b,fill=softwarm](c) at (26,0){codes\\ \S\S4--5};
+ \node[b,fill=warm!45](t) at (52,0){trajectories\\ \S7};
+ \node[b,fill=softwarm](s) at (78,0){simulation\\ \S\S8--9};
+ \node[b,fill=softwarm](d) at (104,0){damage\\ \S10};
+ \node[b,fill=softwarm](p) at (0,-14){parameters\\ \S11};
+ \node[b,fill=warm!45](r) at (26,-14){rule\\ \S\S12--14};
+ \node[b,fill=softwarm](g) at (52,-14){gaps, healing\\ \S\S15--17};
+ \node[b,fill=warm!45](k) at (78,-14){program\\ \S\S18--20};
+ \node[b,fill=warm](o) at (104,-14){growth\\ \S\S14.4, 21};
+ \draw[fill=white] (6,-25) rectangle (10,-22); \node[right] at (10,-23.5){as printed};
+ \draw[fill=softwarm] (32,-25) rectangle (36,-22); \node[right] at (36,-23.5){details};
+ \draw[fill=warm!45] (56,-25) rectangle (60,-22); \node[right] at (60,-23.5){substantial};
+ \draw[fill=warm] (84,-25) rectangle (88,-22); \node[right] at (88,-23.5){new argument};
+\end{tikzpicture}
+\caption{Where the formal proof departs from the printed one, by sections of \cite{Gacs2001}. The grading is our own judgement.}
+\label{fig:map}
+\end{figure}
+
+\subsection{Three kinds of departures}
+
+\emph{Readings.} In some places the text admits several readings, for example of the time at which an error is counted. We had to choose, and chose the reading that the later proofs use.
+
+\emph{Added conditions.} Some general statements need a further hypothesis or another constant, for reasons which do not touch the idea. An example is the statement on inverting block codes (4.16--4.17), which needs a marker, that is, a way to recognize the beginning of a block. The addresses provide it in the application. For the assertion that the strong-trajectory inequality (7.11) holds under adaptive choices, Section~\ref{sec:prices} gives the substitute needed here.
+
+\emph{Construction.} The transition rule is given in \cite{Gacs2001} in part by detailed programs (\S\S12--14) and in part by descriptions of what a program should do (\S19). A formal proof needs a definite rule. In writing it, and in proving that it survives damage at every place and time, we changed details in most of the parts, and some of the parts entirely.
+
+\subsection{Changes in the colony rules}\label{sec:colonyrules}
+
+We mention those which a reader who knows the paper will miss first.
+\begin{itemize}
+\item \emph{Timers.} The delays which protect a cell against acting too early count down from a value set at the event, and a cell which is ready waits for a confirmation. Several constants for island widths and healing times are larger than printed.
+\item \emph{Clock adjustment.} When a colony repairs the ages of its cells after damage, neighbouring cells must not correct in opposite directions at the same time. The printed conditions allow this in some configurations. Ours use an exact criterion for the gluing of two parts.
+\item \emph{Healing of the centre.} A colony which has lost its middle cell has, according to the printed rule, no neighbour which may offer a new one. We added an inward offer for repair.
+\item \emph{End of the work period.} The growth phase of a colony ends a fixed multiple of $Q$ steps before the end of its period, and the retreat of unused arms is organized differently, so that a local strike cannot decide the fate of a whole row.
+\item \emph{A cell born into a gap} takes the colour of the cell which made it. Two marks were added which keep in memory that neighbours of a different colour have been seen.
+\end{itemize}
+
+\subsection{Changes in the program}
+
+Section~19 of \cite{Gacs2001} describes how a colony reads its neighbours' information and computes. We wrote this program out as a text in a small language of instructions. As in \cite{Gacs2001} (\S9), the text is carried out by an interpreter which runs on the cells of the colony, and a colony can read the text from its own cells. The information is protected by a Reed--Solomon code in packets. Each word from a neighbour is requested several times, a cell of the colony accepts it by a majority of five echoes, and permissions (for growth, for example) are stored in four copies in places far apart. The reason for the additional redundancy is always the same: a single island of damage can hit the reading, the decision or the writing, and the number of copies must be such that in each of these cases a majority survives.
+
+\subsection{Changes in the growth rule}\label{sec:rulechange}
+
+These ten changes concern \S14.4 and \S21 and are connected with the new argument of Section~\ref{sec:growth}. A \emph{home} is a germ with its centre.
+\begin{enumerate}
+\item Homes are compared by the rank, that is, the number of digits of the size in base $4$, then by the bit (Section~\ref{sec:rank}). Printed: by the four clauses on \pp{137}.
+\item A home whose rank is larger by two or more takes cells at any time. In print a germ is protected while it counts its cells; a home which is dwarfed in this way loses this protection. Otherwise small germs which count at different times could hold up a large one.
+\item The record of the ends of a home is updated at all ages, not only in the first tenth of a stage, and is kept.
+\item A part of a home which has been cut off from the centre decays completely. In print a rest may remain as an exposed germ.
+\item A home grows only at a place where its recorded end is the actual end,
+\item and it offers new cells only in an early part of its stage; the count for the next stage takes into account all that has been offered. (5 and 6 guarantee that the size shown is the size at the count.)
+\item The classes of size used in the timing are powers of $4$ as well.
+\item A cell takes over the bit only from the next cell of its own home, and only if this has the same age, or an age larger by one.
+\item In the first stage of a home the bit is $0$, and the centre tosses its coin only at the beginning of later stages. In print a coin is tossed at birth too. We changed this because of the following scenario. Between two germs which face each other across one empty place a cell may be born, be killed because its bit is $0$, and be born again, and so on; the number of tosses in such a place has no bound, and no fixed price covers them. This explanation is not machine-checked.
+\item A new colony may appear up to $78$ colony widths from the place in question, instead of $25$. The walk of a home in our argument needs this space on one side of a possible hole in the information about colours. The numerical constant $C_2$ in \S21 changes from $756$ to $2264$.
+\end{enumerate}
+
+A proof that a new rule works does not show that the old one does not. For item~1 there is the example of Section~\ref{sec:obstruction}, with the restrictions named there. For the other items we have reasons, not examples.
+
+\subsection{Printed results that are used}
+
+Of the numbered results from \S\S16--21, the following occur as steps in the formal proof, in some cases in a changed form: 16.1, 16.3--16.5, 17.2, 18.1, 19.7, 20.1--20.8, 21.3--21.5, 21.7--21.12 (21.9 only inside the new argument) and 21.14. The table in Appendix~\ref{app:audit} gives a Lean name for the main ones. That a step is used means that the final theorem depends on a formal counterpart of it, not that we have proved the printed statement in its full generality. For example, Lemma 21.12 is proved for the hole that can occur in the proof, and not for holes of the size allowed in print.

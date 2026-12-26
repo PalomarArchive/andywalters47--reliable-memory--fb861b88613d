@@ -1,0 +1,181 @@
+\section{The growth argument in detail}\label{app:growth}
+
+We give the argument in three steps. Conditions (L1)--(L4) imply the following lemma. The climb also needs an initial home and a good round at each scale. The price estimate uses the separate bounds on coins and the disjoint allocations proved for the machine. See the files \texttt{Race/Follow.lean}, \texttt{Race/Link.lean}, \texttt{Race/Ascent.lean}, \texttt{Race/Climb.lean} and \texttt{Race/Blocks.lean}.
+
+\subsection{The setting}
+
+There is a set of \emph{stages}. The stage $i$ has a site $x_i\in\R$, a reach $r_i\ge0$, a number $k_i\in\N$, a bit, times $s_i\le e_i$, and for each time $t$ it is either cut or not cut by the time $t$. Fix an integer $q\ge1$, times $T_0$, $T_1$, and a set $I\subset\R$ of sites. We assume (L1)--(L4), where (L3) and (L4) are required only for $x_i\in I$, $s_i\ge T_0$ and for times up to $T_1$. In (L3) we require also $s_j\le u$. In the case $u\le s_i$ of (L3), a home which was cut before its stage began, the cutter satisfies $k_j>k_i$. In (L4) the new stage is not cut at its start. For the machine $q=1200$, and $I$ consists of the sites within $63$ colony widths of the place (\lean{Pressure.laws}).
+
+We say that a stage $j$ is \emph{present} at $t$ if $s_j\le t\le e_j$, and \emph{recent} at $t$ if $s_j\le t\le s_j+5q\,2^{k_j}$. By (L2) a present stage is recent.
+
+\subsection{Following}
+
+Put $S=20q+8$ and $D_0=10q+5$.
+
+\begin{lemma}[\lean{Follow.follow}]\label{lem:followfull}
+Let $K\ge0$, $x\in\R$, and let all $y$ with $|y-x|\le S\,2^{K}$ belong to $I$. Let $i$ be a stage with $k=k_i\le K$,
+\[
+ |x_i-x|\le D_02^{k},\qquad s_i\ge T_0+5q\,(2^K-2^{k})+q\,2^{k}.
+\]
+Then for every $t\le T_1$ with $s_i\le t\le s_i+5q\,2^{k}$ one of the following holds.
+\begin{enumerate}[label=(\alph*)]
+\item There is a stage $j$, present and uncut at $t$, with $k\le k_j\le K$ and $|x_j-x|\le S\,2^{k_j}$.
+\item There is a stage $j$, recent at $t$, with $k_j>K$ and $|x_j-x|\le S\,2^K+r_j$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Induction on $K-k$. We assume the lemma for all larger values of $k$ up to $K$, with the same $x$, $K$ and $t$.
+
+\emph{Rising.} Suppose that we find a stage $j$ with $k_j>k$ which was present at some time $u\in[t-7q2^k,\,t]$, $u\ge T_0+5q(2^K-2^k)-q2^k$, and a point $y$ with $|y-x|\le(20q+7)2^k$ and $|y-x_j|\le2^k+r_j$. Then the lemma holds. Indeed, $2\cdot2^k\le2^{k_j}$. If $k_j\le K$, then
+\[
+ |x_j-x|\le(20q+8)2^k+2^{k_j}\le(10q+4)2^{k_j}+2^{k_j}=D_02^{k_j},
+\]
+and $s_j\ge u-q2^{k_j}$, so that $s_j\ge T_0+5q(2^K-2^{k_j})+q2^{k_j}$, because $5q(2^{k_j}-2^k)-q2^k-q2^{k_j}\ge q2^{k_j}$. Finally $t\le u+7q2^k\le s_j+q2^{k_j}+\tfrac72q2^{k_j}\le s_j+5q2^{k_j}$. So the induction hypothesis applies to $j$, and its conclusion implies ours. If $k_j>K$, then the same estimates give (b).
+
+\emph{The stage $i$ was cut at its start.} By (L3) with $t=s_i$ there is a stage $j$ with $k_j>k$ present at some $u\le s_i$ with $s_i\le u+q2^k$, and $|x_i-x_j|\le r_i+r_j\le2^k+r_j$. Since $t\le s_i+5q2^k\le u+6q2^k$, we can rise with $y=x_i$.
+
+\emph{The stage $i$ was not cut at its start.} We construct a sequence of stages with $k_j=k$, not cut at the start, with starts growing by at least $2^k$ and with sites moving by at most $2\cdot2^k$ from one to the next. It starts with $i$. Since $t-s_i\le5q2^k$, there are at most $5q$ steps, so the sites stay within $(10q+5+10q)2^k=(20q+5)2^k$ of $x$. Let $j$ be the present member, $s_j\le t$.
+
+If $j$ is present and uncut at $t$, then (a) holds. If $j$ ends before $t$ without being cut, then by (L4) a stage at the same site begins at $e_j\ge s_j+2^k$. If its number is $k$, it is the next member. If it is larger, we rise with $u=e_j$, $y=x_j$.
+
+Otherwise $j$ is cut by the time $\min(t,e_j)$. Take the stage $l$ from (L3), present at $u$. If $k_l>k$ we rise with $y=x_j$. Otherwise $k_l=k$, $u>s_j$, and $l$ has the bit $1$. Its site has the distance at most $r_j+r_l\le2\cdot2^k$ from $x_j$. We look at $l$ from the time $u$ on.
+\begin{itemize}
+\item If $l$ is uncut at $\min(t,e_l)$ and $t\le e_l$, then (a) holds for $l$; the distance is at most $(20q+7)2^k$.
+\item If $l$ is uncut at $e_l<t$, then (L4) gives the next stage at the site $x_l$. It starts at $e_l\ge u+2^k>s_j+2^k$, by the last condition in (L3), and it is the next member, or we rise.
+\item If $l$ is cut by $\min(t,e_l)$, then the cutter is stronger than a stage with the bit $1$, so its number is larger than $k$, and we rise with $y=x_l$.
+\end{itemize}
+It remains to check the condition on the time when we rise. By (L3) the first cutter was present at a time $u\ge s_j-q2^k$. In the last case $s_l\ge e_l-q2^k>s_j-q2^k$ by (L2), so the cutter of $l$ was present at a time $\ge s_l-q2^k>s_j-2q2^k$. So in all cases the time is at least $s_i-2q2^k\ge T_0+5q(2^K-2^k)-q2^k$, and $t$ is later by at most $7q2^k$.
+\end{proof}
+
+Two features of the rule are used: the comparison is by $k$ first, and two stages with equal $k$ and equal bits do not cut each other. The number of steps within one rank is bounded by the time alone; the bits ensure that each step takes at least the time $2^k$.
+
+In the sequel we write that \emph{a home $(k,z)$ stands at $t$} if there is a stage with $k_j=k$, $x_j=z$, present and uncut at $t$. The following form is used below.
+
+\begin{corollary}[\lean{Link.keep}]\label{cor:keep}
+Let $L=16q$ and $D=4S$. Let a home $(k,z)$, $k\le K$, stand at $t\ge T_0+7q2^K$, and let all sites within $D\,2^K$ of $z$ be in $I$. Then for each $t'\le T_1$ with $t\le t'\le t+L\,2^k$, either a home $(k',y)$ with $k\le k'\le K$ and $|y-z|\le D\,2^{k'}$ stands at $t'$, or at some time in $[t,t']$ there is a recent stage $j$ with $k_j>K$ and $|x_j-z|\le D\,2^K+r_j$.
+\end{corollary}
+
+\begin{proof}
+\emph{One step.} Let first $t'\le t+4q\,2^k$. Let $i$ be the stage of the home $(k,z)$ at $t$, so $s_i\le t\le e_i\le s_i+q2^k$. We apply Lemma~\ref{lem:followfull} to $i$ with $x=z=x_i$, at the time $t'$. This is possible, since $t'\le s_i+5q2^k$ and
+\[
+ s_i\ge t-q2^k\ge T_0+7q2^K-q2^k\ge T_0+5q(2^K-2^k)+q2^k .
+\]
+So at $t'$ either a home $(k',y)$ with $k\le k'\le K$ and $|y-z|\le S\,2^{k'}$ stands, or a stage $j$ with $k_j>K$ is recent and $|x_j-z|\le S\,2^K+r_j$. For this the sites within $S2^K$ of $z$ have to be in $I$.
+
+\emph{Four steps.} In general put $t_0=t$, $z_0=z$, $l_0=k$ and, as long as homes are found, let $(l_{m},z_{m})$ be the home which the step from $(l_{m-1},z_{m-1})$ gives at the time $t_m=\min(t',\,t_{m-1}+4q\,2^{l_{m-1}})$. Since $l_m\ge k$ for all $m$, we have $t_4=t'$ because of $t'\le t+16q\,2^k$. If the first possibility occurs in each step, then the home $(l_4,z_4)$ stands at $t'$, and
+\[
+ |z_4-z|\le S\,(2^{l_1}+2^{l_2}+2^{l_3}+2^{l_4})\le4S\,2^{l_4}=D\,2^{l_4}.
+\]
+If the second one occurs for the first time in the step $m\le4$, then the stage $j$ is recent at $t_m\in[t,t']$, and $|x_j-z|\le|z_{m-1}-z|+S2^K+r_j\le3S2^K+S2^K+r_j$. All sites used lie within $4S\,2^K=D2^K$ of $z$, and the times $t_m$ are not earlier than $t$.
+\end{proof}
+
+\subsection{The climb}
+
+Now we forget the stages and keep only Corollary~\ref{cor:keep}. We assume that all sites and times which occur belong to the region where it holds; this follows from the bounds below and the size of the window. For $q=1200$ we have $L=19200$ and $D=96032$. Let $A=13602$ be the length of an attempt and put $E=4D$. Then $A<L$ and
+\begin{equation}\label{eq:DE}
+ D\le E\,(L-A),\qquad 4D\le E .
+\end{equation}
+
+Let $z_0$ be a site and $t_0$ a time. For $i=0,1,\dots,K$ let there be $N_i$ \emph{rounds} of length $A\,2^i$, one after the other, first those with $i=0$, then those with $i=1$, and so on, starting after $t_0$. In the machine the only possible scales are even, $i=2\rho$. Each odd scale is allotted \emph{one} round (\lean{Dates.many\_odd}). Its hypothesis about the presence of a home is impossible, so that round is automatically good. It consumes time but needs no coin requests. Call a round with number $i$ which begins at $\sigma$ \emph{good} if the following is true: if a home $(i,z)$ stands at $\sigma$ with
+\begin{equation}\label{eq:zone}
+ |z-z_0|\le E\,(\sigma-t_0+2^i)+D\,2^i,
+\end{equation}
+then there is a home $(i,z)$ standing at $\sigma$ with \eqref{eq:zone} --- possibly another one --- such that at the end $\sigma+A2^i$ of the round a home $(k',y)$ with $i<k'\le K$ and $|y-z|\le D\,2^{k'}$ stands, or a stage $j$ with $k_j>K$ and $|x_j-z|\le D\,2^K+r_j$ was recent at some time during the round.
+
+\begin{lemma}[\lean{Ascent.Facts.climb}]\label{lem:climbfull}
+Let a home $(i_0,z)$ with $i_0\le K$ and $|z-z_0|\le E\,2^{i_0}$ stand at the beginning of the first round. If for each $i\le K$ at least one of the rounds with the number $i$ is good, then until the end of the last round there is a time $s$ and a stage $j$ recent at $s$ with $k_j>K$ and
+\[
+ |x_j-z_0|\le E\,(s-t_0+2^K)+2D\,2^K+r_j .
+\]
+\end{lemma}
+
+\begin{proof}
+Suppose that no such stage occurs. Say that there is a \emph{record of number $l$} at the time $t$ if a home $(k,z)$ with $l\le k\le K$ stood at some $s\in[t_0,t]$ with
+\begin{equation}\label{eq:record}
+ t\le s+L\,2^k,\qquad |z-z_0|\le E\,(s-t_0+2^k).
+\end{equation}
+The assumption gives a record of number $0$ at the beginning. We show:
+\begin{enumerate}[label=(\roman*)]
+\item if there is a record of number $l\ge i$ at the beginning of a round with the number $i$, then there is one at its end;
+\item if in addition the round is good, then there is a record of number $i+1$ at its end.
+\end{enumerate}
+Then by induction there is a record of number $i+1$ after the rounds with the number $i$, and after the last round one of number $K+1$, which contradicts $k\le K$.
+
+Let the round go from $\sigma$ to $\sigma'=\sigma+A2^i$, and let $(k,z)$, $s$ be the record. By Corollary~\ref{cor:keep} a home $(k',y)$ with $k\le k'\le K$ and $|y-z|\le D2^{k'}$ stands at $\sigma$.
+
+(i) If $\sigma'\le s+L2^k$, the old record still counts. Otherwise take the home $(k',y)$ seen at $\sigma$ as the new record. Since $A2^i\le L2^{k'}$, the first condition in \eqref{eq:record} is true at $\sigma'$. For the second, let first $k'=k$. Then $\sigma-s>L2^k-A2^i\ge(L-A)2^k$, so by \eqref{eq:DE}
+\[
+ |y-z_0|\le E(s-t_0+2^k)+D2^k\le E(s-t_0+2^k)+E(\sigma-s)=E(\sigma-t_0+2^k).
+\]
+If $k'>k$, then $2^k\le\tfrac12 2^{k'}$ and $D2^{k'}\le\tfrac14E2^{k'}$, so
+\[
+ |y-z_0|\le E(s-t_0)+\tfrac12E2^{k'}+\tfrac14E2^{k'}\le E(\sigma-t_0+2^{k'}).
+\]
+
+(ii) If $k>i$, then the record found in (i), old or new, has the number $i+1$. If $k=i<k'$, we take $(k',y)$ as the record, which is possible by the last estimate. There remains the case $k=k'=i$. Then the home $(i,y)$ satisfies \eqref{eq:zone}, and the round, being good, gives a home $(k'',y')$ with $i<k''\le K$ and $|y'-z'|\le D2^{k''}$, standing at $\sigma'$, where $z'$ satisfies \eqref{eq:zone}. We take it as the record, with $s=\sigma'$. The second condition holds because
+\[
+ |y'-z_0|\le E(\sigma-t_0+2^i)+D2^i+D2^{k''}\le E(\sigma'-t_0)+\bigl(\tfrac12+\tfrac18+\tfrac14\bigr)E\,2^{k''}. \qedhere
+\]
+\end{proof}
+
+The proof explains the choice of what to keep in the record. A home which merely moved at the same rank must have used a time comparable to the distance, since otherwise the old record is still valid; and a move to a larger rank is paid for by the scale.
+
+\subsection{The price}\label{sec:priceproof}
+
+Let an attempt have at most $M$ requests and let the finish have at most $F$. We use the disjoint choices and bias estimates of the construction. Write $e$ for the permitted bias charge per request. In \lean{Many.round\_cost} the bound on the price of a failure is
+\begin{equation}\label{eq:round}
+  1-\bigl(\tfrac7{16}\bigr)^M+Me
+  \ \le\ p_M:=1-\tfrac12\bigl(\tfrac7{16}\bigr)^M .
+\end{equation}
+The inequality uses $Me\le\tfrac12(7/16)^M$. The analogous estimate for $F$ gives the price $1-e_F$, where $e_F=\tfrac12(\tfrac7{16})^F$.
+
+\begin{lemma}[\lean{Many.climb\_price}]\label{lem:price}
+Assume the preceding price bounds, and disjoint allocations on each history for attempts at a common rank. Suppose $C\ge4(F+4)4^M$. The price for failure of the finish or of all $C(j+1)$ attempts at any one of the finitely many scheduled ranks is at most $1-\tfrac12e_F$.
+\end{lemma}
+
+\begin{proof}
+From $1-x\le e^{-x}$ we get
+\[
+ p_M^{\,C}\le\exp\bigl(-\tfrac12C(\tfrac7{16})^M\bigr)\le e^{-2(F+4)}\le\bigl(\tfrac7{16}\bigr)^{F+4}\le\tfrac14e_F,
+\]
+as $4^M(\tfrac7{16})^M\ge1$ and $e^{-2}\le\tfrac7{16}$. By Lemma~\ref{lem:budget}, the price for the failure of all of $C(j+1)$ attempts is at most the product $p_M^{C(j+1)}$. Since $p_M^{\,C}\le\tfrac12$,
+\[
+ \sum_{j\ge0}p_M^{\,C(j+1)}\le2p_M^{\,C}\le\tfrac12e_F .
+\]
+Adding the price $1-e_F$ of the finish gives the claim.
+\end{proof}
+
+By Lemma~\ref{lem:budget} again, $N$ blocks with pairwise disjoint allocations all fail with a price of at most $(1-\tfrac12e_F)^N\le e^{-Ne_F/2}$.
+
+For the repeated attempts put $r=\rho_{\max}-J$. The sum of $C(j+1)A4^{r-j}$ over $0\le j\le r$ is at most $2CA4^r$. This counts the repeated even-scale attempts alone. Including the intervening rounds, the time before scale $2\rho$ is bounded by
+$A(4^\rho+4C4^r)$ (\lean{Dates.spent\_le}). At $\rho=\rho_{\max}-24$ this is at most $5A4^\rho$, since $C\le4^{J-24}$. The condition is not circular. The numbers $f_1\le2^{133}$ and $f_2\le2^{47}$ bound the coins of a large round and of one quarter of an attempt. We need $M\ge4f_2$, $F\ge4Jf_2+50f_1$, $C\ge4(F+4)4^M$ and $4^{J-24}\ge C$. With $M=2^{49}$, $J=2^{50}$, $F=2^{140}$ and $C=4(F+4)4^M$ all of these hold (\lean{Spot.numbers}).
+
+\subsection{What remains}
+
+The rest consists of facts about the machine. Table~\ref{tab:growthlean} says where they are proved.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}L{0.56\textwidth}L{0.38\textwidth}@{}}
+\toprule
+Fact & Lean declaration\\
+\midrule
+(L1)--(L4) hold for the homes of the machine in a damage-free window & \lean{Pressure.laws}\\
+Who cuts a home, and when & \lean{Run.cutAt}\\
+A home with the bit $1$ which nobody can cut gains a rank in a bounded time & \lean{Still.over}, \lean{Still.short}\\
+Attempts & \lean{Clean.works}\\
+A germ near the place at the beginning of a block & \lean{Spot.begins}\\
+The number of coins of an attempt and of a finish is bounded & \lean{Spot.few\_climb}, \lean{Spot.few\_ends}\\
+The plan looks only at the past, and its coins are different & \lean{Spot.plan\_past}, \lean{Spot.plan\_apart}\\
+The champion is full in the end & \lean{Spot.no\_block}\\
+A full home makes a colony & \lean{Life.brim}, \lean{Life.crown}\\
+Blocks fit in the period & \lean{Spot.opens\_fits}, \lean{Spot.attempts}\\
+Together: Theorem~\ref{thm:growth} & \lean{Race.blockGrowth}\\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\caption{Growth: from the abstract argument to the machine.}\label{tab:growthlean}
+\end{table}
+
+A word on the third line. Let $H$ have rank $\rho$ and the bit $1$ in all stages of a period, and suppose that no home of a larger rank and no other home of rank $\rho$ with the bit $1$ comes near. By (L3) $H$ is not cut. In the growing part of a stage $H$ offers its next place at the shorter side to its cell there. If the place is empty, a cell is born; if there is a home of rank $\le\rho$ with a bit $0$, or a remnant, its cell dies within a bounded time, and the place is taken after that. So $H$ gains a fixed fraction of its size in a stage, unless its side is complete, and then the other side grows. Hence after at most a bounded number of stages the size reaches $4^\rho$ or $H$ is full. All delays in this argument are a bounded number of switching times for each cell, while a stage has $R$ steps for each cell of $H$, and $R$ is large.

@@ -1,0 +1,55 @@
+module
+
+public import Passage22.Stamp
+
+@[expose] public section
+
+namespace Gacs.Paper.Frontier.Cradle.Glass
+open MeasureTheory Eleven Twelve Thirteen Fourteen Fifteen Seventeen Nineteen Twenty
+open Gacs.Paper.Uniform Live Live.Parity Live.Recover Pulse Height Start.LiftSlot
+open Caller.Field Live.Access Template
+open scoped Classical Control Template.Eval
+noncomputable section
+set_option maxRecDepth 4400
+set_option maxHeartbeats 3200000
+set_option exponentiation.threshold 6000
+open Splice Gap15 Seventeen.Locus Ribbon RS
+open Stage Stage.Ballot Stage.Pending
+open WorkBand.Cycle WorkBand.Cycle.Shelter WorkBand.Cycle.Shelter.Duet
+open WorkBand.Cycle.Shelter.Duet.FirstInk
+open Ridge Ridge.Barrier Damage
+open Stage.Doom
+open Spine Spine.Passage.Chain
+variable {g : Goal} {j : MachineStage g} {o x X y : ℤ} {a b t v u w h r p q z c l d s E : Time}
+    {i k n m : ℕ} {e : j.New}
+
+theorem passage_stamped : PassageCapture := by
+  intro g j init e d w dry warm spent _ available
+  have row := e.cap.1.2.2
+  have strip : Thrust.Strip j e.x d w e.v := ⟨init,dry,warm,spent,row⟩
+  exact strip.capture available
+
+theorem no_passage (init : j.startBirth) (native : ¬DryVacant j e) : ¬Passage j e := by
+  rintro ⟨d,w,dry,warm,spent,recent,available⟩
+  obtain ⟨p,wp,pv,stamp⟩ := passage_stamped g j init e d w dry warm spent recent available
+  obtain ⟨c,pc,ct,seen,last⟩ := j.latest_before stamp pv
+  have wc := wp.le.trans pc
+  apply native
+  refine ⟨c,⟨⟨seen,ct,recent.trans (add_le_add_left wc _)⟩,last⟩,?_⟩
+  rintro X h ⟨site,soon,done,hit⟩
+  have pos := Damage.positive j.s
+  refine dry X site h ?_ done hit
+  rify at warm wc soon pos ⊢
+  linarith only [warm,wc,soon,pos]
+
+theorem restore_passage : PassageRest → CrossRest := by
+  intro rest g j init seen e ord old renewed fresh spent noEarly dry window fork exits barrier reset
+    post recent cone blank native shoulder phase twin wake pace retire spring debit recall₀ dawn span onset delay reach cross
+  exact rest g j init seen e ord old renewed fresh spent noEarly dry window fork exits
+    barrier reset post recent cone blank native shoulder phase twin wake pace retire spring debit recall₀ dawn span onset delay reach cross
+    (no_passage init native)
+
+theorem passage_result : PassageCheck := ⟨passage_stamped,restore_passage⟩
+
+end
+end Gacs.Paper.Frontier.Cradle.Glass

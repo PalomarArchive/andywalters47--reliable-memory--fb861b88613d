@@ -1,0 +1,124 @@
+\section{Continuous time and early times}\label{sec:continuous}
+
+This section explains the proofs of Theorems~D and~E. The next six subsections and the first half of the seventh are about Theorem~D. The machine is, up to details, the one which \Gacs\ uses for this purpose (Theorem~7.3, pp.~72--74). The last part of the argument is new. The names of declarations refer to the folders \texttt{Cont32}, \texttt{Strong32} and \texttt{Power32} of the release, and for the last part to \texttt{Paper/Cone.lean}, \texttt{Paper/ConeRates.lean} and \texttt{Paper/SmallNoise.lean}.
+
+\subsection{The machine}
+
+Let $\Tr$ be the rule of the discrete machine. It is arranged so that the letter of a cell changes at every step. Fix a large number $N=2^m$. A cell of the new machine has the state
+\[
+   (i;\;b;\;b_-,b_+),\qquad 0\le i<N .
+\]
+Here $i$ is the position of a \emph{clock hand}, $b$ is the letter which the cell \emph{shows}, and $b_-,b_+$ are copies of letters shown by its neighbours. The hand moves on by one at the rate $N$, from $N-1$ back to $0$. The move from $0$ to $1$ also replaces the copies by the letters which the neighbours show at this moment. The move from $N-1$ to $0$ also replaces $b$ by $\Tr(b_-,b,b_+)$, with a fair coin where $\Tr$ asks for one. All other rates are zero (\lean{Machine.go}, \lean{Machine.rates}). The field is the colour of $b$, and the start with the message $s$ is $(0;a_s;a_s,a_s)$ in every cell.
+
+So a cell shows each letter for $N$ moves of its hand, which take about one unit of time. A jump whose rate in $R$ is zero is called \emph{illegal}. In a perturbed matrix illegal jumps have rates below $\eps$, and the total rate of the illegal jumps of a cell is below $|S|\eps$.
+
+\subsection{The discrete proof on another ground}
+
+By the definition of the process it suffices to prove the bound for the time-sliced automata, uniformly for all small time steps. In such an automaton the cells do not work in step. As long as the clocks keep to their limits, a cell shows each letter for a time between two bounds $T_*$ and $T^*$, with $T^*/T_*\le1+5\cdot10^{-7}$, and it takes its copies soon after it has begun to show a new letter.
+
+The proof of Theorem~A can live with this. Above the lowest level it always had to, since the work periods of colonies vary. We therefore collected what the proof uses about the lowest level in one structure, the \emph{ground} (\lean{Cont32.Ground}), and proved that the machine just described provides one, provided that a clock error or an illegal jump is counted as an error of the cell. Growth and the other parts of the proof of Theorem~A were then carried over to every ground (\lean{growth\_on\_all\_grounds}). Most of this was done by a program written in Lean, which repeats the definitions and proofs with the ground as an additional parameter. The program need not be trusted, because the kernel checks every declaration it produces.
+
+\subsection{Why this is not enough}
+
+Let $X$ bound the probability that in a given period the clock of a cell does not keep to its limits, or an illegal jump occurs in the cell. By making $N$ large and then $\eps$ small one gets $X$ as small as one likes. But for a fixed $N$ the clock errors have a positive probability which does not depend on $\eps$. If they count as errors, the discrete theorem gives only the bound
+\[
+   f(t)+C\,(X+\eps),
+\]
+and the second term does not tend to zero with $\eps$. In this way one obtains for each tolerance a matrix which respects it. The printed proof has the same form: on \pp{73} the number of clock positions is chosen depending on the error $\eps$ of the simulated medium, and Theorem~3.2 is then deduced in Corollary~7.21. The definitions, however, ask for one matrix and an error $f(t)+O(\eps)$ for all small $\eps$ (Definitions~3.1 and~2.20). This is what Theorem~D says, and it needs a further argument.
+
+\subsection{A late cell does not lie}
+
+A cell whose clock is slow or fast still computes with the letters it has copied, by the rule. For the message only one property of the rule matters: the colour of the new letter is always the colour of the cell itself or of one of its two neighbours (\lean{chip\_passes}). Hence clock errors alone cannot create a wrong colour. They can only help an existing one to spread.
+
+\begin{lemma}[\lean{Strong32.traced}]\label{lem:trace}
+Consider a history of the time-sliced automaton with the start $(0;a_s;a_s,a_s)$ in every cell, and suppose that the cell $x$ has a wrong colour, in the letter it shows or in one of its copies, after $n$ steps. Then there is a path backwards in time from $(x,n)$, moving by at most one cell in each step, such that every cell on it has a wrong colour in the same sense at that time, and the path ends at an illegal jump.
+\end{lemma}
+
+\begin{proof}
+Consider the last step. If the cell already had a wrong colour before it, we stay at this cell. Otherwise the cell made a move, and we assume that the move was legal. The cell did not get the wrong colour by applying the rule to its own letters, by the property just mentioned. So the move was the one from $0$ to $1$, and one of the neighbours showed a wrong colour. In both cases we find a wrong colour one step earlier at a distance of at most one. At the start there is no wrong colour, so before we get there we must meet an illegal jump.
+\end{proof}
+
+An illegal jump has a price proportional to $\eps$. This is not yet a proof, since the path can be as long as the history, and somewhere on such a long path there will be an illegal jump. The hierarchy must confine the path.
+
+\subsection{Trees of damage}
+
+A \emph{tile} is a pair of a cell and an interval of time, one period long. It is \emph{dirty} if the clock of the cell does not keep to its limits in a test which starts in this interval, or if an illegal jump occurs in the cell during the interval. Such a test can reach into the following interval. So the price $X$ of a dirty tile is paid by the updates of this cell in two successive intervals (\lean{leaf\_paid}).
+
+Let $g_0<g_1<\dots$ be distances which grow like those between the levels of the hierarchy. A \emph{tree of rank $0$} is a dirty tile. A \emph{tree of rank $j+1$} consists of two trees of rank $j$, with roots at a distance of at most $g_j$, such that no tile of the one is equal or adjacent in time to a tile of the other at the same cell. A tree of rank $j$ has $2^j$ dirty tiles. The updates which pay for them lie in disjoint regions, and so the product rule of Section~\ref{sec:prices} bounds the probability that a specified tree of rank $j$ occurs by $X^{2^j}$ (\lean{tree\_cost}). No independence of the tiles is claimed or needed. There is a number $H$, which depends on the discrete machine but not on $N$, such that the number of possible trees of rank $j$, multiplied by the number of all the positions over which we shall have to sum, is at most $H^{21\cdot2^j}$ (\lean{funded\_ladder}).
+
+The trees enter through the proof of Theorem~A. Consider the place $x$ at a time at which at least $K$ periods have passed, and a box around it with sides proportional to $K$. The recursion of Section~\ref{sec:prices} was a recursion for probabilities. Carried out for a single history, it says the following. Let the letters shown in the box be inspected at certain check times, $M+4$ of them in each period, where $M$ is a number that depends only on the discrete machine. Here we use the discrete machine for the exponent $\kappa=c+3$. Outside an event of probability at most $(M+4)K^2(K/2)^{-\kappa}$, every wrong colour shown at a check time in the box lies near an island of damage of some level $j$, and hence near a tree of rank $j$, at a distance of at most some $r_j$ (\lean{Strong32.explained}). The exceptional event pays, among other things, for the coins used in the growth of the first colonies.
+
+\subsection{Following the wrong colour}
+
+Suppose that $x$ shows a wrong colour after at least $K$ periods, outside the exceptional event. Follow the path of Lemma~\ref{lem:trace}. While it is in the box, each of its points lies near a tree. This needs a remark, since at a point of the path the wrong colour may be only in a stored copy, or the time may lie between two check times. But then there is, within a distance of five tiles, either a dirty tile or a wrong colour shown at a check time (\lean{Strong32.uncovered}). A dirty tile is a tree of rank $0$. In the other case there is a tree near the wrong colour that is shown, and it is near the point of the path as well. If it travels far from $x$, then the trees which cover its different parts can be combined, and give a tree of higher rank: there are distances $\rho_0<\rho_1<\dots$ such that a covered path which gets further away than $\rho_J$ yields a tree of rank at least $J$ near $x$ (\lean{Strong32.confined}). So we have one of two cases (\lean{Strong32.paid}).
+\begin{enumerate}[label=(\alph*)]
+\item There is a tree of rank at least $J$ near $x$.
+\item For some $j$ there are a tree of rank $j$ near $x$ and an illegal jump within a distance of about $\rho_{j+1}$.
+\end{enumerate}
+In case (b) the illegal jump may belong to one of the tiles of the tree, so we keep the price of all tiles but one. Summing over all trees and places we obtain
+\begin{equation}\label{eq:trees}
+  \sum_{j\ge J}\bigl(H^{21}X\bigr)^{2^j}
+  \;+\;2|S|\eps\,\sum_{j\ge0}H^{21\cdot2^j}X^{2^j-1}
+  \;\le\;2\cdot2^{-2^J}+4H^{21}|S|\,\eps,
+  \qquad\text{if } H^{21}X\le\tfrac12
+\end{equation}
+(\lean{Strong32.bad\_cost\_sharp}). Now the order of the choices is the right one. The number $H$ comes from the discrete machine. Then $N$ is chosen such that $H^{21}X\le\frac12$, and with it the matrix $R$, once and for all. Then come the constants $C$ and $\delta$, and only then $\eps$ (\lean{Strong32.tuned}). In the part of the error that is proportional to $\eps$ the probability $X$ of a clock error appears only in a convergent series.
+
+For $J$ we take the largest rank for which $\rho_J$ fits into the box. In terms of the time $t$ we can take $K=\lfloor t/2\rfloor-2$, and $J$ tends to infinity with $t$. Then the bound is $f(t)+4H^{21}|S|\,\eps$ with
+\[
+   f(t)=2\cdot2^{-2^J}+(M+4)\,K^2\,(K/2)^{-\kappa},
+\]
+and this function depends neither on $\eps$ nor on the time step (\lean{Strong32.slice\_sharp}). The second term is of the order $K^{-c-1}$, hence smaller than $t^{-c}$ for large $t$. So is the first. The distances grow like $\rho_J\le E^{(J+1)^2}$ with a constant $E$, so $\log K$ is at most a constant times $(J+2)^2$ (\lean{Strong32.rank\_room}), and $2^J$ exceeds every multiple of this when $J$ is large. Hence there is a time $T$ which depends only on $R$ and $c$ such that $f(t)\le t^{-c}$ for $t\ge T$ (\lean{Strong32.decay\_power}). Letting the time step tend to zero we get \eqref{eq:D} for the process itself and $t\ge T$. The times before $T$ are left.
+
+\subsection{Early times}\label{sec:early}
+
+For early times the hierarchy is not needed. Let $V$ be the set of states which have the colour of the message, in continuous time both in the letter shown and in the two copies. A cell whose context lies in $V^3$ does not leave $V$ by the rule. This is the property of the colour used in Lemma~\ref{lem:trace}, and it holds for the discrete machine as well (\lean{one\_matrix\_keeps}). So a cell outside $V$ needs an error in its past.
+
+\begin{lemma}[\lean{Memory.cone}]\label{lem:cone}
+Let $\eta$ be a noisy history at level $\eps$ of the matrix of Theorem~A, started from $a_s$. Then the colour of $\eta(x,n)$ is wrong with probability at most $n^2\eps$, for all $x$ and $n$.
+\end{lemma}
+
+\begin{proof}
+If the colour is wrong at $(x,n)$ with $n\ge1$, then either it was right in the whole context at the time $n-1$, and an error has occurred, or it was wrong at one of the three cells of the context. In the second case we repeat the argument. At the time $0$ all colours are right, so we find a $k<n$ and a cell $y$ with $|y-x|\le k$ such that the context of $y$ was right at the time $n-1-k$ and the colour of $y$ was wrong one step later. For given $k$ and $y$ this has probability at most $\eps$ by \eqref{eq:noisy}, since $P$ gives it the probability $0$. The number of pairs is $\sum_{k<n}(2k+1)=n^2$.
+\end{proof}
+
+In continuous time a wrong state can cross many cells in a short time, but this is improbable. Let $\varrho$ be an upper bound for the total rate of the jumps of a cell, in every context and for every perturbation considered.
+
+\begin{lemma}[\lean{Memory.early}, \lean{Memory.slowly}]\label{lem:slow}
+Let $\eta$ be a process whose rates are an $\eps$-perturbation of $R$, started from $a_s$. Then for all $x$, $t$ and every integer $L\ge0$
+\[
+ \Pro\bigl(\eta(x,t)\notin V\bigr)\le|S|\,e^{(2\varrho+1)t}\,\eps
+ \qquad\text{and}\qquad
+ \Pro\bigl(\eta(x,t)\notin V\bigr)\le(2L+1)\,t\,|S|\,\eps+e^{8\varrho t-L}.
+\]
+\end{lemma}
+
+\begin{proof}
+It is enough to prove both for the sliced automata, with $t=n\delta$. Let $p_n$ be the largest probability of a cell to be outside $V$ after $n$ steps. In one step a cell in $V$ leaves $V$ by an illegal jump, with probability at most $\delta|S|\eps$, or it jumps while one of its neighbours is outside $V$. So $p_{n+1}\le(1+2\varrho\delta)p_n+\delta|S|\eps$, and the first bound follows by induction.
+
+For the second bound consider the $2L+1$ cells at a distance of at most $L$ from $x$. An illegal jump occurs in one of them within $n$ steps with probability at most $(2L+1)\,n\delta\,|S|\eps$. Suppose that there is none, and that $x$ is outside $V$ at the end. Then the wrong colour has come from outside. Call every cell at a distance of more than $L$ from $x$ \emph{reached}, from the start. Any other cell becomes reached when it jumps while one of its neighbours is reached. By induction over the time a cell outside $V$ is reached, hence so is $x$. For the probability $r_n(y)$ that $y$ is reached after $n$ steps we have $r_{n+1}(y)\le r_n(y)+\varrho\delta\,(r_n(y-1)+r_n(y+1))$, and by induction
+\[
+   r_n(y)\le e^{|y-x|-L+8\varrho n\delta},
+\]
+since $1+2e\varrho\delta\le e^{8\varrho\delta}$. For $y=x$ this is the second term.
+\end{proof}
+
+\begin{proof}[End of the proof of Theorem D]
+For $0<t<T$ the first bound of Lemma~\ref{lem:slow} is at most $C'\eps$ with $C'=|S|e^{(2\varrho+1)T}$. Here $T$ and $\varrho$ do not depend on $\eps$. So \eqref{eq:D} holds for all $t>0$, with a larger constant (\lean{memory\_rates}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem E]
+Given $\beta<1$ choose $c>1$ with $\theta=c/(c+2)>\beta$, and take the rules of Theorems~A and~D for this $c$. Let $T_\eps=\eps^{-1/(c+2)}$. This is the time at which the two estimates meet:
+\[
+    T_\eps^2\,\eps=T_\eps^{-c}=\eps^{\theta}.
+\]
+In discrete time the error is at most $n^2\eps\le\eps^\theta$ for $n\le T_\eps$ by Lemma~\ref{lem:cone}, and at most $n^{-c}+C\eps\le\eps^\theta+C\eps$ for $n>T_\eps$ by Theorem~A. So it is at most $(1+C)\eps^\theta$ at all times, and this is at most $\eps^\beta$ if $\eps$ is small enough. For a matrix $Q$ satisfying \eqref{eq:near} use this with the level $2^q\eps$. The constant factor $2^{q\theta}$ which this brings is again absorbed for small $\eps$, since $\theta>\beta$.
+
+In continuous time let $L=\lceil(8\varrho+1)T_\eps\rceil$. For $t\le T_\eps$ the second bound of Lemma~\ref{lem:slow} is at most a constant times $T_\eps^2\eps=\eps^\theta$, plus $e^{-T_\eps}$, which is at most a constant times $T_\eps^{-c}=\eps^\theta$. For $t>T_\eps$ use Theorem~D.
+\end{proof}
+
+On rings Lemma~\ref{lem:cone} remains true, with $nN$ in place of $n^2$ where this is smaller. This is \eqref{eq:earlyring}.
+
+\subsection{What the proof does not give}
+
+For continuous time we have no version of the late bound on finite rings. We also did not prove Theorem~7.4, the analogue of Theorem~3.1 for general media with variable periods, from which \Gacs\ derives Theorem~3.2; our proof concerns only the machine described above.

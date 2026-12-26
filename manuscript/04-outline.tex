@@ -1,0 +1,102 @@
+\section{Outline of the proof}\label{sec:outline}
+
+We number the levels from $1$, as \Gacs\ does. The Lean files number them from $0$.
+
+\subsection{The chain}
+
+The proof of Theorem~A is a chain of implications from one level to the next, closed by an estimate at a single level. Table~\ref{tab:chain} gives each link, its place in the text, and whether we follow the printed argument.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}L{0.27\textwidth}L{0.36\textwidth}L{0.29\textwidth}@{}}
+\toprule
+Link & What it says & Relation to \cite{Gacs2001}\\
+\midrule
+Damage (\S10) & After the isolated islands are deleted, the price of an upper damage window obeys \eqref{eq:square} & Same argument; the deletion rule has larger constants\\[2pt]
+Paths and attribution (\S\S15--16) & Away from damage each live cell is traced back to a colony or germ & Same plan; the paths, the rule for gaps, and several constants are changed\\[2pt]
+Healing (\S17) & A colony hit by one island is whole again after a bounded time & Same plan; the rule has more cases\\[2pt]
+Mail and computation (\S\S18--19) & The colony reads its neighbours and computes the next state correctly & Same plan; the coding, the receiver and the program are made explicit\\[2pt]
+Simulation (\S20) & Hence a colony obeys the rule of the next level outside damage & For the observations used here\\[2pt]
+Growth (21.9--21.11) & Near each place a colony of the next level appears in time, except with small probability & \emph{New argument} for a changed rule; Sections~\ref{sec:obstruction}, \ref{sec:growth}, Appendix~\ref{app:growth}\\[2pt]
+Colour (21.12--21.13) & All these colonies inherit the colour of the start & Same plan; the rule stores two more marks at a gap\\[2pt]
+One level up (21.14) & The next level is organized except with probability $\sigma_{k+1}$ & Same recursion; the prices are predetermined (\S\ref{sec:prices})\\[2pt]
+End (\S21.4) & Theorem~A from one well-chosen level & Same argument\\[2pt]
+Rings (\S21.4, second part) & Theorem~B & Same idea; corrected statement, Section~\ref{sec:rings}\\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\caption{The links of the proof.}\label{tab:chain}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=5mm and 7mm,every node/.style={font=\footnotesize},
+ box/.style={draw,rounded corners=1pt,align=center,inner sep=4pt,fill=white},
+ new/.style={box,fill=softwarm,draw=warm},ar/.style={-{Latex[length=2mm]},gray!80!black}]
+ \node[box](sim){simulation of one level\\ \texttt{Base.physical}};
+ \node[new,right=of sim](grow){growth\\ \texttt{Race.blockGrowth}};
+ \node[box,right=of grow](hue){colour of new colonies\\ \texttt{Frontier.originTraceProved}};
+ \node[box,below=9mm of grow](lift){one level up\\ \texttt{Lift21.blockedTarget}};
+ \node[box,left=of lift](thA){line estimate\\ \texttt{Gacs.theorem31}};
+ \node[new,right=of lift](ring){rings: unrolled law, last level\\ \texttt{RingRace.full\_grow}};
+ \node[box,below=9mm of thA](cor){Corollary C};
+ \node[box,below=9mm of ring](thB){line and ring estimates\\ \texttt{Gacs.theorem31\_with\_rings}};
+ \draw[ar](sim)--(lift);\draw[ar](grow)--(lift);\draw[ar](hue)--(lift);
+ \draw[ar](lift)--(thA);\draw[ar](lift)--(ring);\draw[ar](thA)--(cor);\draw[ar](ring)--(thB);
+\end{tikzpicture}
+\caption{Mathematical dependencies, with selected Lean declarations. Shading marks the change to growth and the treatment of rings. The formal presentation of Theorems~A and~B shares a single matrix (\texttt{Memory.one\_matrix}).}
+\label{fig:depend}
+\end{figure}
+
+\subsection{Damage and lawful cells}
+
+A \emph{robust medium} in the sense of \Gacs\ describes the behaviour required of a level. Its cells have spatial extent, upper and lower bounds on the time between switches, and a rule that applies outside specified damage regions. The proof must bound damage events and the bias of the coins used in making decisions. Isolation of a fault can depend on later damage, so the proof must also specify what information is available when a decision is made.
+
+The amplifier argument of \S11 connects consecutive levels. On a suitable history we decode a colony as a cell of the next level. The deterministic work in \S\S12--20 is to show that this cell carries out the required transitions under the stated local conditions. Inside a damaged region even the addresses and clocks may be wrong. Outside it, local observations must suffice for recovery. The probabilistic work includes \eqref{eq:square} and the control of the choices made during growth. We prove the implications needed for the memory estimates. Appendix~\ref{app:departures} records limitations on the comparison with the general amplifier of~\cite{Gacs2001}.
+
+\subsection{Paying for adaptively chosen events}\label{sec:prices}
+
+In Definition~7.10 (\pp{64}) a \emph{strong trajectory} must satisfy (7.11) for disjoint, adaptively chosen tests. The difficulty is the assertion in Propositions~7.11 and~7.12 that the indicated trajectories have this property. An early outcome can determine the bound selected for a later test. Appendix~\ref{app:departures}, item~T3, gives the obstruction. In the growth argument we fix the prices before making the choices.
+
+Fix a history through time $n$. For a rectangle $A$ testing finitely many coordinates of the next row, let $b(A)$ be the product on the right of \eqref{eq:noisy}, evaluated at this history. Define
+\[
+  \mathcal U(f)=\sup_{\nu}\int f\,d\nu,\qquad
+  \nu(A)\le b(A)\quad\text{for every such rectangle }A .
+\]
+The supremum is over nonnegative measures on the next row. The empty test gives total mass at most one. Allowing mass below one will be useful.
+
+A \emph{budget} of price $p$ is a nonnegative measurable process $D_n$ determined by the history through $n$, with $D_0=p$. Its next value may read only the new sites in a specified region. At \emph{every} history, regarding $D_{n+1}$ as a function of the next row, it satisfies $\mathcal U(D_{n+1})\le D_n$. It \emph{pays for} $E$ if, from some fixed date on, $D_n\ge1$ on $E$. Iterating the conditional bound then gives $\Pro(E)\le p$. In an allocation to a smaller region depending on the history, the restriction on which new sites are read must hold for every possible replacement of the next row.
+
+\begin{lemma}[\lean{Seven.allocated\_product}]\label{lem:budget}
+Suppose finitely many budgets of fixed prices $p_i$ have a common outer region. If their allocations are pairwise disjoint on each history, their product is a budget of price $\prod_i p_i$.
+\end{lemma}
+
+\begin{proof}
+Fix the history. For nonnegative measurable functions $f,g$ reading disjoint sets of sites $U,V$ of the next row, we show
+$\mathcal U(fg)\le\mathcal U(f)\mathcal U(g)$.
+To bound a function reading only $V$, it suffices to check the rectangle bounds on $V$. One can fill the other sites independently from the unperturbed rule without changing the integral.
+
+Let $\nu$ satisfy all rectangle bounds. For a rectangle $A$ on $U$ with $b(A)>0$, the restriction $\nu|_A/b(A)$ satisfies the bounds on $V$, since $b(A\cap B)=b(A)b(B)$ for rectangles $B$ there. Thus
+$\int_A g\,d\nu\le b(A)\mathcal U(g)$.
+This also holds for $b(A)=0$. Consequently the measure $g\,d\nu/\mathcal U(g)$ satisfies the bounds on $U$ when $0<\mathcal U(g)<\infty$. Integrating $f$ gives the desired inequality. A zero upper integral means the function vanishes almost everywhere for every allowed measure. The remaining infinite case is immediate. Apply this argument at each step and take finite products (\lean{Wide.upper\_mul}).
+\end{proof}
+
+The product bound uses the whole family of rectangle tests. General supermartingale bounds under a single joint law would not justify this step.
+
+\subsection{From one level to the next}
+
+Let $k$ be the level, starting at $1$, and put $\kappa=(2c+17)\log R$. We reserve the bounds
+\[
+  \sigma_k=2e^{-\kappa(k+2)^2},\qquad
+  \theta_k=e^{-\kappa(k+3)^2}.
+\]
+A level-$(k+1)$ strip can fail through damage, through two suitably separated failed strips of level $k$, or through insufficient growth. The numerical inequality used to carry the induction is
+\begin{equation}\label{eq:sigma}
+  L_k(\alpha)+(3C_1 Q_k\,\sigma_k)^2+\theta_k
+     \ \le\ \sigma_{k+1}.
+\end{equation}
+Here $L_k$ pays for the damage windows of the step, $3C_1Q_k$ bounds the number of positions to be tested, and $\theta_k$ is the allowance for growth. A single bad strip can be filled from the other side. For a pair one uses Lemma~\ref{lem:budget} before summing over positions. The numerical comparison is \lean{Lift21.recursion}. The inequality expresses how three costs fit inside a preassigned bound.
+
+\subsection{The end}\label{sec:end}
+
+For a reading at time $t$ the proof chooses a level $k$ by the organization times of consecutive levels. The scale estimates bound $\log t$ in terms of $(k+2)^2\log R$. The choice of $\kappa$ ensures that the price of the failed strip is at most $t^{-c}$. If the strip is organized with the right colour, a wrong reading at $(x,t)$ requires damage in one of the windows on the descent to the observed cell. The estimates for these windows retain a factor proportional to $\eps$ and the other factors are summable in the level. This gives \eqref{eq:A}.

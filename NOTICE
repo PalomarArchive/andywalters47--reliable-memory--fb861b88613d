@@ -1,0 +1,21 @@
+The files of this release are dedicated to the public domain under
+CC0 1.0 Universal (see LICENSE), with the exceptions named below:
+
+  Gacs/Paper/S06/Official.lean
+
+Its three definitions (LocalRule, PositiveRates, transitionKernel) and its
+comments come from problems_ai/lean/MathathonProblems/P18_PositiveRates.lean
+of the repository SAIRcompetition/mathathon-judge, revision
+11b4c9ff895b773eba735e8e656fb961d811df8f. The imports were narrowed and the
+unproved theorem was removed. The file remains under the Apache License 2.0;
+see Gacs/Paper/S06/LICENSE-APACHE-2.0.
+
+The statement of Mathathon.P18.exists_positiveRates_two_invariant_measures in
+Paper/Results.lean is the one of the same source file, and that wording is likewise under the
+Apache License 2.0. Its proof is ours and under CC0.
+
+The paper and its LaTeX source in the folder manuscript are under the Creative Commons
+Attribution 4.0 International licence; see manuscript/LICENSE. The programs in that
+folder (sim/ and *.py) are under CC0.
+
+Lean and Mathlib are not included and have their own licences.

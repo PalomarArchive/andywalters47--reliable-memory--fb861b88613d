@@ -1,0 +1,151 @@
+\section{The model and the results}\label{sec:results}
+
+This section fixes every notion needed to read the theorems. Page numbers refer to the 2024 revision of \Gacs's paper~\cite{Gacs2001}. The definitions below are those of the Lean file \texttt{Paper/Statements.lean}, which imports the library Mathlib and nothing else. Those for continuous time are in a second file, \texttt{Paper/ContinuousStatement.lean}, which imports the first one and Mathlib. Appendix~\ref{app:audit} sets the printed text, our reading and the Lean text side by side.
+
+\subsection{Rules and histories}
+
+A \emph{local state} is a string of $q$ bits, so the state set is $S=\{0,1\}^q$. The \emph{space} $\Lambda$ is either the line $\Z$ or the ring $\Z_N$ of $N$ cells. A \emph{history} is a map $\eta\colon \Lambda\times\N\to S$, and $\eta(x,n)$ is the state of the cell $x$ at the time $n$. The cell $x$ at time $n$ sees the \emph{context}
+\[
+  \eta[x,n]=\bigl(\eta(x-1,n),\,\eta(x,n),\,\eta(x+1,n)\bigr)\in S^3 .
+\]
+A \emph{transition matrix} $P$ gives, for each context $r\in S^3$, a probability distribution $P(r,\cdot)$ on $S$. A \emph{trajectory} of $P$ with the starting state $a\in S$ is a random history with $\eta(x,0)=a$ for every $x$ (almost surely) such that, given the past up to time $n$, the states $\eta(x,n+1)$ of finitely many cells are independent and have the laws $P(\eta[x,n],\cdot)$. Here and below the past through $n$ includes the entire row at $n$. We use the product $\sigma$-algebra on histories. The finite-dimensional distributions above determine the trajectory law.
+
+\subsection{Noise}
+
+Fix $\eps>0$. The simplest form of noise replaces $P$ by a matrix $Q$ with
+\begin{equation}\label{eq:near}
+  |Q(r,y)-P(r,y)|\le\eps\qquad\text{for all } r\in S^3,\ y\in S,
+\end{equation}
+once and for all, and runs $Q$ instead. We use this entrywise convention for perturbations of a fixed matrix. Definition~3.1 of~\cite{Gacs2001} extends memory to probabilistic rules by analogy, leaving the precise noise class to be specified.
+
+\Gacs\ also allows an ``adversary'' (\pp{19}), who may use the whole past of the history to choose the noise. We use the following form. For $B\subseteq S$ write $P(r,B)=\sum_{y\in B}P(r,y)$.
+
+\begin{definition}[Noisy history]\label{def:noisy}
+A random history $\eta$ is a \emph{noisy history of $P$ at level $\eps$, started from $a$}, if $\eta(x,0)=a$ for all $x$ almost surely, and if the following holds for every time $n$, every finite set $X$ of cells, every choice of sets $A_x(r)\subseteq S$ $(x\in X,\ r\in S^3)$, and every event $H$ decided by the history up to time $n$:
+\begin{equation}\label{eq:noisy}
+ \Pro\bigl(H\cap\{\eta(x,n+1)\in A_x(\eta[x,n])\ \text{for all }x\in X\}\bigr)
+ \le \int_H \prod_{x\in X}\min\bigl(1,\;P(\eta[x,n],A_x(\eta[x,n]))+\eps\bigr)\,d\Pro .
+\end{equation}
+\end{definition}
+
+The bound applies to simultaneous tests on distinct cells, conditional on any past of positive probability. It allows dependence between cells. For example, two fair output bits can be identical at a given step when $\eps=\tfrac14$. Each specified pair has probability at most $\tfrac12$, below the permitted $(\tfrac12+\tfrac14)^2$. Tests that leave one of the two sites unrestricted obey the marginal bound. The remaining cells can be drawn independently and fairly. Section~\ref{sec:prices} explains why products of certain bounds are still available.
+
+The following facts specify the relation to other noise models.
+\begin{enumerate}[label=(\roman*)]
+\item Every trajectory of a $Q$ satisfying \eqref{eq:near} is noisy for $P$ at level $2^q\eps$. Indeed $Q(r,B)\le P(r,B)+|B|\eps$ for each $B\subseteq S$. Passing to a fixed perturbed matrix therefore changes the admissible threshold and the constant in the error estimate.
+\item Suppose $P$ is deterministic with output $\Tr(r)$ and $0\le\eps\le1$. Then \eqref{eq:noisy} is equivalent to the following reading of Definition~2.19. Conditional on the past through $n$, the probability that $k$ specified distinct cells all violate $\Tr$ at step $n+1$ is at most $\eps^k$ (\lean{noisy\_iff\_perturbed}). The inclusion of the predecessor row matters. A filtration generated solely by intervals that omit that row can give different conditional probabilities.
+\item The process may also use hidden information. If the same bounds hold when conditioning on information that includes the visible past, they hold for the visible history by restriction (\lean{noisy\_of\_hidden}).
+\item For every $P$, $a$ and $\eps\ge0$ noisy histories exist on the line and on every ring (\lean{noisy\_exist}).
+\end{enumerate}
+
+\subsection{Memory}
+
+A \emph{field} $F$ is a choice of $d\ge1$ of the $q$ bit positions, and $\rd_F(a)\in\{0,1\}^d$ is the content of these positions in the state $a$. The field is what stores the message.
+
+\Gacs's Definition~3.1 says that a rule remembers $F$ if for each message $s$ there is a starting configuration from which, for all $x$ and $t$, the probability of $\rd_F(\eta(x,t))\ne s$ is less than $f(t)+O(\eps)$, with $f(t)\to0$. It does so \emph{in a self-organizing way} if the starting configurations can be chosen homogeneous, that is, with the same state in every cell. Theorem~3.1 (\pp{20}) states that this is possible, with $f(t)=t^{-c_1}$ for any given $c_1>1$.
+
+\begin{thmA}
+For every $c>1$ there are $q$, $d$, a transition matrix $P$ on $\{0,1\}^q$, a field $F$ of $d$ bits, and constants $C>0$, $0<\delta\le1$ with the following property. For every message $s\in\{0,1\}^d$ there is a state $a$ with $\rd_F(a)=s$ such that for every $0<\eps\le\delta$ and every noisy history $\eta$ of $P$ on $\Z$ at level $\eps$ started from $a$,
+\begin{equation}\label{eq:A}
+ \Pro\bigl(\rd_F(\eta(x,n))\ne s\bigr)<n^{-c}+C\eps\qquad\text{for all }x\in\Z,\ n\ge1 .
+\end{equation}
+The same matrix and field have this property, with possibly different constants $C$, $\delta$ and starting states, when ``noisy history of $P$ at level $\eps$'' is replaced by ``trajectory of $Q$'' for any matrix $Q$ satisfying \eqref{eq:near}; and such trajectories exist.
+\end{thmA}
+
+This is our formulation of the infinite-space part of Theorem~3.1. Its error bound is pointwise in $x,n$. It permits errors elsewhere in the row and at other times. For finite space \Gacs\ adds a sentence (\pp{21}) with the bound $\eps^{h_0(N,c_2)}$, where
+\begin{equation}\label{eq:h0}
+ h_0(N,c)=c^{\sqrt{\log N}}.
+\end{equation}
+Read as a bound for a wrong value at time $t$, this cannot hold for all $t$; see Section~\ref{sec:rings}. We prove the following instead.
+
+\begin{thmB}
+For every $c>1$ there are $q$, $d$, $P$, $F$, constants $C>0$, $0<\delta\le1$, $c_2>1$ and $N_0\ge1$, and for every message $s$ a state $a$ with $\rd_F(a)=s$, such that for all $0<\eps\le\delta$:
+\begin{enumerate}[label=(\alph*)]
+\item every noisy history of $P$ on $\Z$ at level $\eps$ started from $a$ satisfies \eqref{eq:A};
+\item for every $N\ge N_0$, every noisy history of $P$ on the ring $\Z_N$ at level $\eps$ started from $a$ satisfies
+\begin{equation}\label{eq:B}
+ \Pro\bigl(\rd_F(\eta(x,n))\ne s\bigr)<n^{-c}+C\eps+C\,N^{-c}+C\,n\,\eps^{h_0(N,c_2)}
+ \qquad\text{for all }x\in\Z_N,\ n\ge1 .
+\end{equation}
+\end{enumerate}
+\end{thmB}
+
+One matrix, one field, one starting state per message and one set of constants serve the line and all large rings. The rule receives no information about $N$. In particular, put $h=h_0(N,c_2)$. For $0<\eps<1$ in the allowed range,
+\begin{equation}\label{eq:horizon}
+  1\le n\le\eps^{1-h}\quad\Longrightarrow\quad
+  \Pro\bigl(\rd_F(\eta(x,n))\ne s\bigr)<n^{-c}+CN^{-c}+2C\eps .
+\end{equation}
+Indeed $n\eps^h\le\eps$ (\lean{ring\_memory}). For fixed $\eps$ this horizon is exponential in $h$. Its dependence on $\eps$ matters if the noise level is allowed to vary. In our construction $c_2$ is so close to $1$ that $h$ exceeds $2$ only for enormous $N$ (Appendix~\ref{app:constants}).
+
+\subsection{Positive rates}
+
+A rule has \emph{positive rates} if all entries of its matrix are positive. The positive rates conjecture said that in one dimension such a rule always forgets its start; for the history see \cite{Liggett1985,Gray2001}. It was refuted by \Gacs~\cite{Gacs1986,Gacs2001}. Its negation has recently been posed as a problem for formal proof, Problem~18 of the first round of the Mathathon~\cite{Mathathon}. We prove the exact statement of the official file.
+
+\begin{corC}
+There are a number $k$ and a one-dimensional nearest-neighbour rule on $k$ states with positive rates which has two different invariant probability measures on $\{1,\dots,k\}^{\Z}$.
+\end{corC}
+
+\begin{proof}[Proof from Theorem A]
+Use the fixed-matrix part of Theorem~A with $c=2$ and its constants $C,\delta$. Choose $0<\eps\le\delta$ with $C\eps<1/8$. The matrix $Q=(1-\eps)P+\eps U$, with $U$ uniform on $S$ in every context, is strictly positive and satisfies \eqref{eq:near}. Choose two distinct messages $s,s'$ and start $Q$ in turn from their respective homogeneous rows. Let $\nu_n,\nu'_n$ be the laws of the rows at time $n$. For the cylinder $E=\{\xi:\rd_F(\xi(0))=s\}$, the error bound gives $\nu_n(E)\ge3/4$ and $\nu'_n(E)\le1/4$ for all sufficiently large $n$.
+
+Write $K$ for the one-step kernel of $Q$. The space $S^{\Z}$ is compact and metrizable, so the averages $\bar\nu_m=m^{-1}\sum_{n<m}\nu_n$ have a weak limit point $\mu$. The kernel sends continuous cylinder functions to continuous cylinder functions by locality. For any such function $f$,
+\[
+   \bar\nu_m(Kf)-\bar\nu_m(f)=\frac{\nu_m(f)-\nu_0(f)}{m}\longrightarrow0 .
+\]
+Thus $\mu K=\mu$, since cylinders determine a probability measure. The same holds for a limit point $\mu'$ of the second sequence of averages. The cylinder $E$ is both open and closed, so the bounds pass to the limits. Hence $\mu(E)\ge3/4$ and $\mu'(E)\le1/4$.
+\end{proof}
+
+\subsection{Continuous time}\label{sec:rates}
+
+In continuous time each cell changes its state at random moments. A \emph{transition rate matrix} $R$ gives for each context $r=(r_{-1},r_0,r_1)\in S^3$ and each state $y$ a rate $R(r,y)\ge0$, with $R(r,r_0)=0$: a cell which sees the context $r$ jumps to $y$ at the rate $R(r,y)$ (Definition~2.16). \Gacs\ defines the process by a limit (\pp{18}), and we follow him. Let $\delta>0$ be so small that $\delta\sum_yR(r,y)<1$ for all $r$. The \emph{sliced} matrix is
+\begin{equation}\label{eq:slice}
+  R_\delta(r,y)=\delta R(r,y)\quad(y\ne r_0),\qquad R_\delta(r,r_0)=1-\delta\sum_yR(r,y).
+\end{equation}
+
+\begin{definition}[Process with rates $R$]\label{def:process}
+A random map $\eta\colon\Z\times[0,\infty)\to S$ is a \emph{process with the rates $R$, started from $a$}, if the following holds for every sequence $\delta_k\to0$ of such time steps and trajectories $\eta_k$ of $R_{\delta_k}$ on $\Z$ with the starting state $a$. For any finitely many places and times $(x_i,t_i)$, the joint law of the states $\eta_k(x_i,\lfloor t_i/\delta_k\rfloor)$ converges to that of the states $\eta(x_i,t_i)$.
+\end{definition}
+
+Such a process exists for all rates $R$ and all states $a$ (\lean{process\_exists}), and the joint laws of its values at finitely many places and times are determined by $R$ and $a$ (\lean{process\_unique}). The rates $R'$ are an \emph{$\eps$-perturbation} of $R$ if $|R'(r,y)-R(r,y)|<\eps$ for all $r$ and $y$ (Definition~2.20). So the perturbed process is again one with fixed rates.
+
+\begin{thmD}
+For every $c>0$ there are $q$, $d$, a transition rate matrix $R$ on $\{0,1\}^q$, a field $F$ of $d$ bits, and constants $C>0$, $\delta>0$ with the following property. For every message $s\in\{0,1\}^d$ there is a state $a$ with $\rd_F(a)=s$ such that for every $0<\eps\le\delta$, every $\eps$-perturbation $R'$ of $R$ and every process $\eta$ with the rates $R'$ started from $a$,
+\begin{equation}\label{eq:D}
+ \Pro\bigl(\rd_F(\eta(x,t))\ne s\bigr)<t^{-c}+C\eps\qquad\text{for all }x\in\Z,\ t>0 .
+\end{equation}
+Moreover $\eta(x,0)=a$ for all $x$ almost surely, and such processes exist.
+\end{thmD}
+
+This is Theorem~3.2 of~\cite{Gacs2001}, a statement on infinite space, with the self-organizing form of Definition~3.1: one matrix, one field and one function $f$ for all messages and all small $\eps$. The printed theorem does not name the function; here it is $f(t)=t^{-c}$.
+
+\subsection{All times at once}
+
+The bounds \eqref{eq:A} and \eqref{eq:D} say nothing at early times. For $n=1$ the right side of \eqref{eq:A} exceeds $1$, however small $\eps$ is. This leaves the question whether the error is small at \emph{every} time if the noise is small. It is.
+
+\begin{thmE}
+Let $0<\beta<1$.
+\begin{enumerate}[label=(\alph*)]
+\item There are $q$, $d$, a transition matrix $P$ on $\{0,1\}^q$, a field $F$ of $d$ bits and $\delta>0$, and for every message $s$ a state $a$ with $\rd_F(a)=s$, such that for all $0<\eps\le\delta$
+\begin{equation}\label{eq:E}
+ \Pro\bigl(\rd_F(\eta(x,n))\ne s\bigr)\le\eps^{\beta}\qquad\text{for all }x\in\Z,\ n\ge0,
+\end{equation}
+for every noisy history $\eta$ of $P$ on $\Z$ at level $\eps$ started from $a$, and for every trajectory on $\Z$, started from $a$, of any matrix $Q$ satisfying \eqref{eq:near}.
+\item There are $q$, $d$, a transition rate matrix $R$ on $\{0,1\}^q$, a field $F$ of $d$ bits and $\delta>0$, and for every message $s$ a state $a$ with $\rd_F(a)=s$, such that for all $0<\eps\le\delta$, every $\eps$-perturbation $R'$ of $R$ and every process $\eta$ with the rates $R'$ started from $a$, the probability of $\rd_F(\eta(x,t))\ne s$ is at most $\eps^\beta$ for all $x\in\Z$ and $t\ge0$.
+\end{enumerate}
+\end{thmE}
+
+The rule depends on $\beta$, but not on $\eps$. The bound holds for each site and time separately. It is not a bound for the event that an error ever occurs. We do not have the exponent $\beta=1$, and no single rule for all $\beta<1$. The proof is in Section~\ref{sec:early}.
+
+\subsection{Remarks on the statements}
+
+\emph{Order of the choices.} In Theorems~A, B and~D the exponent $c$ comes first, and in Theorem~E the exponent $\beta$; then the rule, the field and the constants, then the message, then the noise level, then the noise. The rule does not depend on the noise level or on the message.
+
+\emph{Constants.} The proofs give explicit constants, but they are astronomical. For example, a cell of the machine has more than $2^{2^{202}}$ states. Appendix~\ref{app:constants} gives bounds for the main ones. Nothing here says that the machine is practical or gives a realistic noise level.
+
+\emph{Size of the message.} The message is one fixed string of $d$ bits, the same in every cell. In our construction $d=1$: the message is the colour of Section~\ref{sec:selforg}, one bit. Storing a different symbol in each cell, and computing, are the subjects of other theorems of \Gacs\ which are not treated here.
+
+\emph{The case $n=0$.} At $n=0$ the reading is correct by the choice of $a$. The formula $n^{-c}$ makes sense from $n=1$ on.
+
+\emph{Rates which are zero.} Consider the rates $R(r,y)$ with $y\ne r_0$; those with $y=r_0$ are zero by definition. For the perturbed matrices $R'$ of Theorem~D they may all be positive. For $R$ itself they are not: in each context only one or two of them differ from zero. This cannot be avoided. If they were all at least $\varrho>0$, then at each time $t\ge1$ a cell would show a wrong message with a probability above some bound which depends only on $R$, since it could have jumped there during the last unit of time and stayed. For $R'=R$ this contradicts \eqref{eq:D} when $\eps$ is small and $t$ is large. The same holds for the matrix $P$ of Theorem~A: if all its entries were at least $\varrho>0$, the error would be at least $\varrho$ at each time $n\ge1$. The perturbed matrices $Q$ may be positive. (This remark is not part of the formal proof.)
+
+\emph{Randomness of the rule.} The rule is itself probabilistic. It needs coins to break the symmetry of a homogeneous start. Those coins are part of $P$, and the noise is added to them.

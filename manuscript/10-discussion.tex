@@ -1,0 +1,17 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection*{On the printed proof}
+The formal version follows the plan of the printed proof from beginning to end: the hierarchy, the treatment of damage, the attribution of cells to colonies, the healing, the recursion for the probabilities, and the end. We changed parameters, details of the rules, some general lemmas of the preparatory sections, and the competition of the germs. Two of these needed more than care: the inequality (7.11), for which we use prices fixed in advance, and the competition of the germs. For the latter the idea we added is small: compare sizes on a logarithmic scale with a definite order, and follow the winner. For continuous time there was a different need: the printed argument, as we understand it, gives less than the theorem asks, and Section~\ref{sec:continuous} supplies the rest.
+
+\subsection*{On the new argument for growth}
+Two ingredients work together. Following a stronger stage gives a bound on displacement at its own scale. The choice of a good round at each scale then forces an increase past a prescribed cap. The probability estimate depends additionally on the allocation and bias bounds for the coin requests.
+
+\subsection*{Questions}
+\begin{enumerate}
+\item Does the printed comparison of germs work in the full machine, with the conventions of the end of Appendix~\ref{app:departures}? It is not enough to exhibit a row which repeats, since germs dissolve and start again after each period. A proof would have to bound the probability that a period is wasted, let the machine wait for sufficiently many periods, and show that the recursion \eqref{eq:sigma} can live with this. A disproof would have to show that it cannot. The parameters may help. If $Q_k$ grows only like a power of $k$, then all the coins which are tossed near a place in one period have prescribed values with a probability of at least $e^{-\mathrm{poly}(k)}$, and damage at level $k$ is so much rarer that one could wait for this to happen. Then it would be enough to show that \emph{some} values of the coins lead to a colony, whatever the clocks do. We have not worked this out.
+\item Is the term $N^{-c}$ in Theorem~B necessary for a rule that organizes itself from a homogeneous start? How small can the initial failure probability be made as a function of $N$?
+\item At a fixed small noise level, how large can one make the time horizon for a prescribed error tolerance at a given site? There is a gap between the guarantee in \eqref{eq:horizon} and the simultaneous-refresh bound of Section~\ref{sec:rings}.
+\item \Gacs\ remarks (Remark 3.2) that the term $n^{-c}$, which does not decrease with $\eps$, is due to the coins used in the self-organization, and could probably be improved. Theorem~E is a step in this direction: for a given exponent $\beta<1$ the error is at most $\eps^\beta$ at all times. Is there a rule which organizes itself and has an error of $O(\eps)$ at all times?
+\item Is there an analogue of Theorem~B in continuous time? And is there, on rings, a bound like Theorem~E for all times up to the horizon in \eqref{eq:horizon}?
+\item Is there a much simpler rule? The number of states of the present one is finite, but absurdly large.
+\end{enumerate}

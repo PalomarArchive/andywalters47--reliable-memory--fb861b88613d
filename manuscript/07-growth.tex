@@ -1,0 +1,139 @@
+\section{Growth with a changed contest}\label{sec:growth}
+
+We order priorities by pairs of integers and prove growth for the resulting contest. This section gives the rule, the statement and the idea of the proof. Appendix~\ref{app:growth} has the combinatorial part in full.
+
+\subsection{Comparing the number of digits}\label{sec:rank}
+
+The \emph{rank} $\rho$ of a home is the least integer $\rho\ge0$ with (shown size) ${}<4^{\rho}$, that is, the number of digits of the size in base~$4$. The comparison uses the following priority.
+\begin{quote}
+\emph{A home has priority over another if its rank is larger or if the ranks are equal and their respective bits are $1$ and $0$.}
+\end{quote}
+This comparison does not use completeness of an end. The other conditions for making and accepting an offer still apply. The pairs (rank, bit) are ordered lexicographically, and the winner is always strictly above the loser. In the row of Figure~\ref{fig:row} all ranks are equal, so the bits decide each contest, and a home with the bit $1$ between two with the bit $0$ gains on one side and loses nothing.
+
+A positive recorded size of rank $\rho$ is at least $4^{\rho-1}$, and the corresponding stage has duration of order $4^\rho$ in the units used below. So a home which wins at both ends for a bounded number of stages has a larger rank. The factor $4$ gives enough room for this; compare the factor $\tfrac54$ in print.
+
+The other changes in the growth rule are smaller, and are listed in Section~\ref{sec:rulechange}. They make sure that the shown size and the shown bit belong to a real home of nearly this size, not to a remnant.
+
+\subsection{The statement}
+
+Fix the constants of the machine, a message $s$, and a noisy history started from the homogeneous row $a_s$, with noise in the permitted range. Let $k\ge1$ be a level. Write $B_k$ for the width of its cells and $T^*_k$ for the longest time between two switches of such a cell, and put $B^*=B_{k+1}$, $T^*=T^*_{k+1}$. The \emph{start date} of level $k$ is
+\[
+   \mathcal T_1=0,\qquad \mathcal T_k=2264\,(T^*_2+\dots+T^*_k)\quad(k\ge2).
+\]
+Let $x\in\Z$. We say that a cell of level $k+1$ \emph{arrives} at $x$ if one is seen at some position $z$ with $x-78B^*<z<x+79B^*$ at some time $t$ with $\mathcal T_k\le t\le\mathcal T_k+2T^*$ (\lean{Lift21.arrived}). We ask for this under two conditions on the history.
+\begin{enumerate}[label=(H\arabic*)]
+\item \emph{No damage.} There is no damage of level $k$ at the places $y$ with $x-6792B^*\le y<x+6794B^*$ and the times $t$ with $\mathcal T_k-34T^*<t\le\mathcal T_k+2267T^*$.
+\item \emph{The right colour, with one possible hole.} There is an interval $J$ of length at most $47551\,B_k$ and less than $\tfrac13B^*$ such that the following holds for each interval $[y,y+B_k)$ in the same window which does not meet $J$. A cell of level $k$ is seen at time $\mathcal T_k$ at a distance less than $3B_k$ from $y$. During the last $28\,T^*_k$ before $\mathcal T_k$ at least one cell of level $k$ was seen at a distance less than $B_k$ from $y$, and each such cell has the colour $s$. Those seen at the time $\mathcal T_k$ itself do not belong to a colony.
+\end{enumerate}
+
+\begin{theorem}[Growth; \lean{Race.blockGrowth}, \lean{Lift21.blocked\_cost}]\label{thm:growth}
+For each level $k$ and each $x\in\Z$ there is an event $\mathcal E_k(x)$ with
+\[
+   \Pro(\mathcal E_k(x))\le e^{-(\kappa+1)(k+3)^2}
+\]
+such that, up to a set of histories of probability zero, in each history outside $\mathcal E_k(x)$ which satisfies \textup{(H1)} and \textup{(H2)} a cell of level $k+1$ arrives at $x$.
+\end{theorem}
+
+The event is more than an event of small probability. It is paid for by a budget of this price which reads only the window of (H1), so that it can be combined with others by Lemma~\ref{lem:budget}. The price is smaller than $\theta_k$ in \eqref{eq:sigma}, leaving room for the subsequent count. The hole $J$ is where the information about colours of the level below may have been lost, and the proof must handle it even when the window is clean. Spreading after arrival uses \lean{Lift21.advance}. The larger spatial margin is explained in item~10 of Section~\ref{sec:rulechange}.
+
+\subsection{Following a home}\label{sec:follow}
+
+A home may lose cells at any time to a stronger one, so it makes no sense to fix one home and watch it. Instead we follow the winner.
+
+Measure distance in cells and time in units of $\tfrac18R\,T$, where $T$ is the longest time between two switches of a cell. The machine gives four facts about the stages of homes, which hold away from damage. Write $k=2\rho$, so that $2^k=4^\rho$ bounds the size. A stage $i$ has a site $x_i$ (the centre), an even number $k_i$, a bit, a starting time $s_i$ and an end $e_i$. Let $q=1200$.
+\begin{enumerate}[label=(L\arabic*)]
+\item The home extends at most $r_i\le2^{k_i}$ from its centre.
+\item $2^{k_i}\le e_i-s_i\le q\,2^{k_i}$.
+\item If the home has been cut by the time $t$ in its stage, then there is a stage $j$ of another home which was running at some time $u\le t$ with $u+2^{k_j}\le e_j$ and $s_i\le u+q2^{k_i}$, which touches the first one, $|x_i-x_j|\le r_i+r_j$, and which is stronger: either $k_i<k_j$, or $k_i=k_j$, $u>s_i$, and the bits are $0$ for $i$ and $1$ for $j$.
+\item If the home is not cut in its stage, then a new stage of it begins at $e_i$, and its rank is not smaller.
+\end{enumerate}
+
+\begin{lemma}[Following, short form]\label{lem:follow}
+Under the hypotheses and margins of Lemma~\ref{lem:followfull}, start from a stage of scale $k$ at time $s$ and choose a cap $K\ge k$. At a time $s\le t\le s+5q\,2^k$ in the window, either a present uncut stage of scale $k'\in[k,K]$ lies within $S\,2^{k'}$ of the reference site, or a stage above $K$ is recent at $t$ and lies within $S\,2^K$ plus its reach. Here $S=20q+8$.
+\end{lemma}
+
+A stage of scale $j$ is recent for $5q\,2^j$ time units from its start. It can have ended by the time we use this information. In the first alternative the distance is measured in the \emph{new} scale. Whenever we go to a larger rank the new scale is at least twice the old one, and pays for all the distance collected so far. Within one rank the bits prevent long chains: if $j$ has cut $i$ at the same rank, then $j$ has the bit $1$, and whoever cuts $j$ in the same stage has a larger rank.
+
+The scale along the selected chain never decreases. An individual home can lose cells, and its bit may change in the next stage.
+
+\subsection{One attempt}\label{sec:attempt}
+
+Following alone allows the rank to stay constant. To force an increase we prescribe the outcomes of a bounded number of coin requests. For a round at rank $\rho$ put $b=4^\rho$ and measure time from the beginning of the round. The plan first looks for a rank-$\rho$ home in the allowed region. Near the selected centre it requests zeros, including at the preceding rank. At time $3201b$ it selects a rank-$\rho$ home nearby if one is present. Only at this selected centre and rank, and only from $3201b+b/2$ onwards, does it request ones. The round ends at $13602b$. The margins allow a choice of centre to be made before the coin it will use (\texttt{Race/Jobs.lean}).
+
+In detail, let $z_0$ be a place and $\beta\ge0$, and let the round begin at the time $\sigma$. In this lemma distances are measured in cells of level $k$, times in the units of Section~\ref{sec:follow}, and a home $(i,z)$ \emph{stands} at a time if it has the scale $i$ and the centre $z$ and is present and uncut then. The \emph{first centre} $z_1$ is the centre of a home of rank $\rho$ which stands at $\sigma$ with $|z_1-z_0|\le\beta$. The \emph{second centre} $z_2$ is that of a home of rank $\rho$ which stands at $\sigma+3201b$ with $|z_2-z_1|\le24008b$ if there is one, and otherwise $z_2=z_1$. If there are several homes to choose from, a fixed rule decides. The requests concern the tosses made between $\sigma+b$ and $\sigma+13602b$ by homes of rank $\rho$ or $\rho-1$ with a centre within $24100b$ of $z_1$. A toss of rank $\rho$ at $z_2$ not earlier than $\sigma+3201b+b/2$ is requested to be $1$, and all the others are requested to be $0$.
+
+\begin{lemma}[Attempt; \lean{Clean.works}]\label{lem:attempt}
+Assume \textup{(H1)} and \textup{(H2)}, let $2\rho\le K$, and let $\sigma$ be not earlier than $8401\cdot2^K$ and the start date $\mathcal T_k$. Suppose that the round ends at least a time $12288\,Q\,T^*_k$ before some date $t^+\le\mathcal T_k+2T^*$, and that no cell of level $k+1$ has arrived at $x$. Let all places within $\beta+120040\cdot2^K$ of $z_0$ lie within $62$ colony widths of $x$, and let all homes with a centre within $\beta+24008\cdot2^K$ of $z_0$ have the colour $s$ until $t^+$. Suppose that a home $(2\rho,z)$ with $|z-z_0|\le\beta$ stands at $\sigma$. If every request is answered as prescribed, then one of the following holds.
+\begin{enumerate}[label=(\alph*)]
+\item At the end of the round a home $(i',y)$ stands with $2\rho<i'\le K$ and $|y-z_1|\le96032\cdot2^{i'}$.
+\item At some time during the round a stage $j$ with $k_j>K$ is recent and $|x_j-z_1|\le96032\cdot2^K+r_j$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Idea]
+If a higher scale already appears, the following argument can use it. Otherwise, after the initial interval, competing stages of rank $\rho$ no longer carry a one. A selected home is then protected against a cut, and its subsequent ones allow it to gain cells at the shorter side. The argument on the machine bounds the delays for each gain. At the low ranks where this estimate is used, a home cannot already be full. It must reach size at least $4^\rho$ within the allotted number of stages.
+\end{proof}
+
+The bound $M$ on the number of requests is independent of the rank and of the level. It uses both the time between successive stages and the space a home occupies. Write $1-p_0$ for the resulting upper bound on the price of a failed attempt (Appendix~\ref{app:growth}). This is a bound for the prescribed observations, including the adaptively chosen centre.
+
+\subsection{The climb}\label{sec:climb}
+
+An attempt at rank $\rho$ costs a time of $13602\cdot4^\rho$ units, and the scales form a geometric series. So we can make many attempts at the small ranks at almost no cost in time. Let $\rho_{\max}$ be the highest rank, that of a full home. In one \emph{block} of time we make $C(j+1)$ attempts in a row at the rank $\rho_{\max}-J-j$, for $j=\rho_{\max}-J,\dots,1,0$, that is, with increasing rank (Figure~\ref{fig:block}); $C$ and $J$ are absolute numbers.
+
+\begin{lemma}[Climb; \lean{Ascent.Facts.climb}]\label{lem:climb}
+Given the initial home, time and distance hypotheses of Lemma~\ref{lem:climbfull}, a good round at each scale through the cap suffices to find a recent stage above the cap during the climb. The distance bound there depends on the elapsed time and the scale.
+\end{lemma}
+
+Between two won attempts we follow the home by Lemma~\ref{lem:follow}, and the distance is controlled by the elapsed time: the homes which count move by at most a constant times (elapsed time $+$ own size). The probability that all attempts at the rank $\rho_{\max}-J-j$ fail is at most $(1-p_0)^{C(j+1)}$. The sum over $j$ is a geometric series, and is small if $C$ is large, \emph{no matter how many ranks there are}. This is the reason why the cost does not depend on the level.
+
+\subsection{The finish}\label{sec:finish}
+
+At the top a bounded number of ranks remain. A home which spans a colony or more takes a large part of the window for itself, and we must see to it that the final home comes to its full size $5Q$. In print this is again a matter of single steps. We make one bet for the whole finish:
+\begin{itemize}
+\item one attempt at each rank strictly above $\rho_{\max}-J$ through $\rho_{\max}-24$;
+\item then all homes of the last $24$ ranks near the place toss $0$, except for one \emph{champion} at each rank in turn, which is selected at a fixed date when its rank comes up and tosses $1$ for a fixed number of stages.
+\end{itemize}
+If the bet is won, the champion gains a digit in each round, at a distance of at most $17$ colony widths, and in the end it is full. A full home which nobody can cut keeps its cells to the end of its work and makes colonies (\lean{Spot.no\_block}).
+
+The finish has a bounded number $F$ of coins, so it is won with a probability at least $e_F>0$, again independent of the level.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+ \draw[->] (0,0)--(126,0) node[right,font=\footnotesize]{time};
+ \draw[->] (0,0)--(0,58) node[above,font=\footnotesize]{rank};
+ % climb
+ \foreach \x/\y/\w/\n in {0/4/0.5/8, 4/8/0.8/7, 9.6/12/1.2/6, 16.8/16/1.8/5, 25.8/20/2.8/4}
+  {\foreach \i in {1,...,\n} {\draw[fill=soft] (\x+\w*\i-\w,\y) rectangle (\x+\w*\i,\y+3);}}
+ % middle
+ \foreach \x/\y/\w in {37/25/3.5, 40.5/29/4.5, 45/33/6} {\draw[fill=softwarm] (\x,\y) rectangle (\x+\w,\y+3);}
+ % top
+ \foreach \x/\y in {55/38,77/43,99/48} {\draw[fill=warm!60] (\x,\y) rectangle (\x+20,\y+3);}
+ \draw[dashed,gray] (37,0)--(37,54) (52,0)--(52,54);
+ \node[font=\footnotesize] at (18,-4) {many attempts per rank};
+ \node[font=\footnotesize,align=center] at (44.5,-6) {one attempt\\ per rank};
+ \node[font=\footnotesize] at (86,-4) {one champion per rank};
+ \draw[decorate,decoration={brace,amplitude=4pt}] (0,55.5)--(37,55.5) node[midway,above=4pt,font=\footnotesize]{climb};
+ \draw[decorate,decoration={brace,amplitude=4pt}] (37.6,55.5)--(119,55.5) node[midway,above=4pt,font=\footnotesize]{finish};
+\end{tikzpicture}
+\caption{One block (schematic). Lower ranks get more attempts; their time is negligible, because the time of an attempt grows by the factor $4$ from rank to rank. In the climb one success for each rank is enough. The finish must succeed at once.}
+\label{fig:block}
+\end{figure}
+
+\subsection{Counting}\label{sec:count}
+
+The price of a block, a bound for the probability that it fails, is the price of the climb plus that of the finish:
+\begin{equation}\label{eq:block}
+ (1-e_F)+\sum_{j\ge0}(1-p_0)^{C(j+1)}\;\le\;1-\tfrac12e_F ,
+\end{equation}
+if $C$ is large, given $F$. The block fits into a time of a constant times $RTQ$. The period of the next level contains at least a constant times $a^{k+1}$ such blocks, one after the other. The bets in different blocks concern different coins, and each bet is made by looking at the past only. So by Lemma~\ref{lem:budget} the price that all blocks fail is at most
+\[
+  (1-\tfrac12e_F)^{\,\text{const}\cdot a^{k+1}}\;\le\;e^{-(\kappa+1)(k+3)^2}\le\theta_k
+\]
+since $a^2$ was chosen large compared to $\kappa$, and Theorem~\ref{thm:growth} follows. 
+
+The constants in this argument are $M=2^{49}$, $F=2^{140}$, $J=2^{50}$, and $C=4(F+4)4^M$. We made no attempt to make them small. What matters is that they do not depend on the level, so that $a$ and $R$ can be chosen afterwards; these are much larger (Appendix~\ref{app:constants}).
+
+\begin{remark}
+\Gacs\ counts single stalling steps of a home and allows for a step at each of the $O(\log Q)$ sizes. We count blocks, each of which goes through all sizes. The price per block is bounded away from $1$ because low ranks can be tried more often. This replaces the sum (21.17) over subsets of steps.
+\end{remark}

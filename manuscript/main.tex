@@ -1,0 +1,101 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amssymb,mathtools,booktabs,longtable,array,enumitem,listings,xcolor}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,patterns,calc,decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A machine-checked proof of G\'acs's theorem on reliable memory in one dimension}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{thmA}{Theorem A}
+\newtheorem*{thmB}{Theorem B}
+\newtheorem*{corC}{Corollary C}
+\newtheorem*{thmD}{Theorem D}
+\newtheorem*{thmE}{Theorem E}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Pro}{\mathbf{P}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Gacs}{G\'acs}
+\newcommand{\pp}[1]{p.~#1}
+\newcommand{\lean}[1]{{\ttfamily\let\oldus\_\def\_{\oldus\allowbreak}#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\emergencystretch=1.5em
+\newcommand{\dig}{\operatorname{dig}}
+\newcommand{\rd}{\operatorname{read}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\DeclareMathOperator{\supp}{supp}
+
+\definecolor{ink}{RGB}{40,60,100}
+\definecolor{warm}{RGB}{190,90,40}
+\definecolor{soft}{RGB}{225,232,244}
+\definecolor{softwarm}{RGB}{248,228,214}
+
+\lstdefinelanguage{lean}{
+ morekeywords={theorem,def,structure,abbrev,namespace,end,open,import,noncomputable,section,where,fun,let,in,if,then,else},
+ sensitive=true, morecomment=[l]{--}, morecomment=[n]{/-}{-/}}
+\lstset{language=lean,basicstyle=\ttfamily\footnotesize,keywordstyle=\color{ink}\bfseries,commentstyle=\color{gray},
+ columns=fullflexible,keepspaces=true,breaklines=true,breakindent=2em,showstringspaces=false,
+ extendedchars=true,literate={𝓝}{{$\mathcal N$}}1 {⌊}{{$\lfloor$}}1 {⌋₊}{{$\rfloor_+$}}2 
+ {ℤ}{{$\mathbb Z$}}1 {ℕ}{{$\mathbb N$}}1 {ℝ}{{$\mathbb R$}}1 {ε}{{$\varepsilon$}}1 {δ}{{$\delta$}}1 {μ}{{$\mu$}}1 {ν}{{$\nu$}}1
+ {∀}{{$\forall$}}1 {∃}{{$\exists$}}1 {∈}{{$\in$}}1 {∩}{{$\cap$}}1 {∧}{{$\wedge$}}1 {≤}{{$\le$}}1 {≥}{{$\ge$}}1 {≠}{{$\ne$}}1
+ {→}{{$\to$}}1 {↔}{{$\leftrightarrow$}}1 {×}{{$\times$}}1 {∘}{{$\circ$}}1 {¬}{{$\neg$}}1 {∑}{{$\sum$}}1 {∏}{{$\prod$}}1 {∫}{{$\int$}}1 {∂}{{$\partial$}}1
+ {₀}{{$_0$}}1 {₁}{{$_1$}}1 {₂}{{$_2$}}1 {ᵐ}{{$^m$}}1 {⟨}{{$\langle$}}1 {⟩}{{$\rangle$}}1 {∨}{{$\vee$}}1 {·}{{$\cdot$}}1 {ρ}{{$\rho$}}1 {∅}{{$\emptyset$}}1}
+
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title[Reliable memory in one dimension]{A machine-checked proof of G\'acs's theorem\\ on reliable memory in one dimension}
+\author{Andy Walters}
+\address{Independent Researcher}
+\date{25 December 2026}
+\subjclass[2020]{Primary 60K35, 68Q80; Secondary 68V20, 82C22}
+\keywords{probabilistic cellular automata, positive rates conjecture, self-organization, formal proof, Lean}
+
+\newcommand{\numModules}{6{,}439}
+\newcommand{\numLines}{665{,}500}
+\input{buildreport}
+\begin{document}
+\begin{abstract}
+\input{00-abstract}
+\end{abstract}
+\maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\input{01-introduction}
+\input{02-results}
+\input{03-memory}
+\input{04-outline}
+\input{05-changes}
+\input{06-obstruction}
+\input{07-growth}
+\input{08-rings}
+\input{08-continuous}
+\input{09-formal}
+\input{11-authorship}
+\input{10-discussion}
+\input{12-acknowledgements}
+
+\appendix
+\input{A-growth}
+\input{B-audit}
+\input{C-departures}
+\input{D-checking}
+
+\input{bibliography}
+\end{document}

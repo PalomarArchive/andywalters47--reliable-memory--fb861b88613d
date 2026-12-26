@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Memory.theoremA",
+    "Memory.theoremB",
+    "Memory.theoremD",
+    "Memory.theoremE",
+    "Memory.theoremE'",
+    "Mathathon.P18.exists_positiveRates_two_invariant_measures"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

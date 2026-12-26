@@ -1,0 +1,135 @@
+module
+
+public import Pace22.Touch
+public import Pace22.Duel
+
+@[expose] public section
+
+namespace Gacs.Paper.Frontier.Cradle.Glass.Pace
+open MeasureTheory Eleven Twelve Thirteen Fourteen Fifteen Seventeen Nineteen Twenty
+open Gacs.Paper.Uniform Live Live.Parity Live.Recover Pulse Height Start.LiftSlot
+open Caller.Field Live.Access Template
+open scoped Classical Control Template.Eval
+noncomputable section
+set_option maxRecDepth 4400
+set_option maxHeartbeats 2700000
+set_option exponentiation.threshold 6000
+open Splice Gap15 Seventeen.Locus Ribbon RS
+open Stage Stage.Ballot Stage.Pending
+open WorkBand.Cycle WorkBand.Cycle.Shelter WorkBand.Cycle.Shelter.Duet
+open WorkBand.Cycle.Shelter.Duet.FirstInk
+
+open Ridge Ridge.Barrier Damage
+
+variable {g : Goal} {j : MachineStage g} {o x y X : ℤ} {a b t v u h r l z c : Time}
+    {i m n k q D : ℕ} {e : j.New}
+
+variable {w s p : Time}
+
+open Phase.TouchStrip
+
+def threshold (s : Level) := 10000000000*s.Q
+
+theorem scale_room (j : MachineStage g) :
+    2*j.s.Q + 201*270000000000000 + 1 < threshold j.s := by
+  have := stockWidth j
+  unfold threshold
+  omega
+
+theorem adjacent (ed : Edition (g:=g) j o i a w t) (loc : Stage.around i 300 k)
+    (start : floorAt j a ≤ u) (span : v = u+11000000000*j.s.high) (stop : v ≤ t)
+    (left : m ≤ 1) (right : n ≤ 1)
+    (first : u+6600000000*j.s.high ≤ s) (last : s ≤ v)
+    (first' : u+6600000000*j.s.high ≤ z) (last' : z ≤ v)
+    (here : belonging j.A o (pitch j o (k+m)) s)
+    (there : belonging j.A o (pitch j o (k+n)) z) :
+    Phase.phase j (pitch j o (k+m)) s ≤ Phase.phase j (pitch j o (k+n)) z + 270000000000000 := by
+  have eq (l : ℕ) : (ray j.s (pitch j o k) true).place l = pitch j o (k+l) :=
+    Impact.straight j o k l
+  have tests := strips ed loc start (le_self_add.trans span.ge) stop span.le
+  rw [←eq] at here there
+  rw [←eq,←eq]
+  exact Phase.DuelStrip.actual tests left right first last first' last' here there
+
+private theorem add_step {A B C n : ℕ} (a : A ≤ B+(n+1)*270000000000000)
+    (b : B ≤ C+270000000000000) : A ≤ C+(n+1+1)*270000000000000 := by omega
+
+/-- Compare observations at distinct pitches and possibly distinct dates.
+Each intermediate pitch needs a single real member in the same interval. -/
+theorem traverse (ed : Edition (g:=g) j o i a w t)
+    (start : floorAt j a ≤ u) (span : v = u+11000000000*j.s.high) (stop : v ≤ t)
+    (first : u+6600000000*j.s.high ≤ s) (last : s ≤ v)
+    (here : belonging j.A o (pitch j o i) s)
+    (limit : n ≤ 200) (loc : Stage.around i n k)
+    (first' : u+6600000000*j.s.high ≤ z) (last' : z ≤ v)
+    (there : belonging j.A o (pitch j o k) z) :
+    Phase.phase j (pitch j o i) s ≤ Phase.phase j (pitch j o k) z + (n+1)*270000000000000 := by
+  have middle (m : ℕ) (range : Stage.around i 300 m) :
+      ∃ p, u+6600000000*j.s.high ≤ p ∧ p ≤ v ∧ belonging j.A o (pitch j o m) p := by
+    obtain ⟨p,_,beginAt,done,mem⟩ := later ed range (start.trans le_self_add) (first.trans (last.trans stop))
+    refine ⟨p,beginAt,?_,mem⟩
+    have h := Damage.positive j.s
+    rify at done h span ⊢
+    linarith only [done,h,span]
+  unfold Stage.around at loc
+  induction n generalizing k z with
+  | zero =>
+    have l : k = i := by omega
+    subst k
+    exact adjacent ed (k:=i) (by unfold Stage.around; omega) start span stop
+      (m:=0) (n:=0) (by decide) (by decide) first last first' last' here there
+  | succ n ih =>
+    rcases lt_trichotomy k i with lt|eq|gt
+    · obtain ⟨p,beg,fin,mem⟩ := middle (k+1) (by unfold Stage.around;omega)
+      have one := ih (k:=k+1) (by omega) (by omega) beg fin mem
+      have two := adjacent ed (k:=k) (by unfold Stage.around;omega) start span stop
+        (m:=1) (n:=0) le_rfl (by decide) beg fin first' last' mem there
+      exact add_step one two
+    · have one := ih (k:=k) (by omega) (by omega) first' last' there
+      exact add_step one (Nat.le_add_right _ _)
+    obtain ⟨p,beg,fin,mem⟩ := middle (k-1) (by unfold Stage.around;omega)
+    have one := ih (k:=k-1) (by omega) (by omega) beg fin mem
+    have succ : k-1+1 = k := by omega
+    have two := adjacent ed (k:=k-1) (by unfold Stage.around;omega) start span stop
+      (m:=0) (n:=1) (by decide) le_rfl beg fin first' last' mem (by rw [succ]; exact there)
+    rw [succ] at two
+    exact add_step one two
+
+theorem young (ed : Edition (g:=g) j o i a w t)
+    (floor : floorAt j a+20000000000*j.s.high ≤ s) (done : s ≤ t)
+    (here : belonging j.A o (pitch j o i) s)
+    (hot : threshold j.s ≤ Phase.phase j (pitch j o i) s)
+    (loc : Stage.around i 200 k) (early : s ≤ z+4200000000*j.s.high)
+    (late : z ≤ s+4200000000*j.s.high) (endAt : z ≤ t)
+    (there : belonging j.A o (pitch j o k) z) :
+    posAge j (pitch j o k) z < j.s.U-1 := by
+  let v := max s z
+  have sv : s ≤ v := le_max_left _ _
+  have zv : z ≤ v := le_max_right _ _
+  have stop : v ≤ t := max_le done endAt
+  have vs : v ≤ s+4200000000*j.s.high := max_le le_self_add late
+  have vz : v ≤ z+4200000000*j.s.high := max_le early le_self_add
+  have h := Damage.positive j.s
+  have base : 11000000000*j.s.high ≤ v :=
+    (mul_le_mul_of_nonneg_right (by norm_num : (11000000000:Time) ≤ 20000000000) zero_le).trans
+      (le_add_self.trans (floor.trans sv))
+  obtain ⟨u,span⟩ := exists_add_of_le base
+  rw [add_comm] at span
+  have start : floorAt j a ≤ u := by rify at h floor sv span ⊢;linarith only [h,floor,sv,span]
+  have first : u+6600000000*j.s.high ≤ s := by rify at h vs span ⊢;linarith only [h,vs,span]
+  have first' : u+6600000000*j.s.high ≤ z := by rify at h vz span ⊢;linarith only [h,vz,span]
+  have price := traverse ed start span stop first sv here le_rfl loc first' zv there
+  have bound := scale_room j
+  change _ ≤ min (posAge j (pitch j o k) z) (j.s.U-posAge j (pitch j o k) z)+_ at price
+  omega
+
+theorem paid (ed : Edition (g:=g) j o i a w t)
+    (floor : floorAt j a+20000000000*j.s.high ≤ s) (done : s ≤ t)
+    (here : belonging j.A o (pitch j o i) s)
+    (hot : threshold j.s ≤ Phase.phase j (pitch j o i) s) :
+    paidSpan j o i s t := by
+  intro k loc z early late endAt there
+  exact Stage.paid_young there.2 (young ed floor done here hot loc early late endAt there)
+
+end
+end Gacs.Paper.Frontier.Cradle.Glass.Pace

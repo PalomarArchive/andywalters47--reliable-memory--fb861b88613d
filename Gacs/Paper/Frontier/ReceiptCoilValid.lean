@@ -1,0 +1,38 @@
+module
+
+public import Gacs.Paper.Frontier.ReceiptCoilPrice
+
+/-! §18.1–4. Origin and terminal bounds are inherited under arbitrary concurrent commitments. Only the initial old rows are needed. -/
+
+@[expose] public section
+
+namespace Gacs.Paper.Frontier.WorkBand.Cycle.MailTime
+open MeasureTheory Eleven Twelve Thirteen Nineteen Twenty
+open scoped Classical
+noncomputable section
+
+open Gacs.Paper.Uniform Live Live.Access
+open Fourteen Fifteen Seventeen Stage Stage.Ballot
+open Live.Mail Live.Mail.Drain ClearLine
+namespace Coil
+open Channel hiding hollow
+set_option maxRecDepth 3200
+variable {g : Goal} {K : ℕ} {a : Assembly.Sized g K (Live.Recover.Receiver.literal 305 128)}
+  {δ : ℝ} {j : Stage a.design δ} {r : Line} {f : Live.Field}
+  {i y : ℤ} {lo hi w u t : Time} {p b : Token}
+local notation "q" => r.q j.s
+local notation "turn" => r.land j.s
+local notation "X" => sight a j
+local notation "L" => Channel.row a j r f
+local notation "k" => r.k
+local notation "cells" => r.site
+local notation "sites" => r.inside j.s
+local notation "codeAt" => r.parcel j.s (turn i)
+
+variable (path : Channel.Survey a j r f lo hi)
+include path
+
+end Coil
+
+end
+end Gacs.Paper.Frontier.WorkBand.Cycle.MailTime

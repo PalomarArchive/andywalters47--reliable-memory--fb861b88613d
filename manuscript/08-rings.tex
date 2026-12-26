@@ -1,0 +1,80 @@
+\section{Finite space}\label{sec:rings}
+
+\subsection{The role of the time}
+
+In Theorem~3.1 \Gacs\ says about a space of size $N$ that in any cell ``at time $t$, the probability of forgetting it at time $t$ is bounded by $\eps^{h_0(N,c_2)}$'' (\pp{21}). Elsewhere in the text it is clear that the time enters as a factor: on \pp{20} \Gacs\ observes that a noisy finite system eventually forgets its start, and the proof on \pp{220} ends with a term proportional to $t_1\eps^{h_0(N,c)}$. We first show that this factor cannot be left out.
+
+\begin{proposition}[\lean{printedRing\_needs\_time}]\label{prop:printed}
+Let $P$ be any transition matrix on $\{0,1\}^q$ and $F$ a field. There are no constants $C$, $\delta>0$, $c_2>1$, $N_0$ and no states $a_s$ with $\rd_F(a_s)=s$ such that for every message $s$, all $0<\eps\le\delta$, all $N\ge N_0$, every matrix $Q$ with \eqref{eq:near}, and the trajectory $\eta$ of $Q$ on $\Z_N$ started from $a_s$,
+\[
+ \Pro\bigl(\rd_F(\eta(x,n))\ne s\bigr)\le C\,\eps^{h_0(N,c_2)}\qquad\text{for all }x\in\Z_N,\ n\ge1 .
+\]
+\end{proposition}
+
+\begin{proof}
+Fix $N\ge\max(N_0,2)$ and two distinct messages $s,s'$. Take $0<\eps<1$ small enough that $\eps\le\delta$ and $C\eps^{h_0(N,c_2)}<1/2$, and use the positive perturbation $Q$ from the proof of Corollary~C. Its transition kernel on the finite set of rows has strictly positive entries. The row distributions from the two starts therefore approach one another. But the proposed estimate keeps their probabilities of reading $s$ at site $0$ apart by at least $1-2C\eps^{h_0(N,c_2)}>0$ for every $n\ge1$.
+\end{proof}
+
+The distinction between a rate and a probability at a specified date matters here. On \pp{21} \Gacs\ describes a finite time scale, and Theorem~3.3 contains a time factor. So we read the sentence as a time-dependent estimate, and this is Theorem~B. Proposition~\ref{prop:printed} leaves open the optimal dependence on time.
+
+\subsection{The other terms}
+
+The terms $n^{-c}$ and $C\eps$ already occur on the line. A further term $CN^{-c}$ pays for possible failure to organize the whole ring by the chosen date. On \pp{219} the printed argument estimates $\Pro(\neg\mathcal B)$ by $Q_n^*\sigma_n$, and this term has to be added to the final estimate on \pp{220}. For fixed $N$, our upper bound on this contribution does not depend on $\eps$. At a fixed time the error nevertheless tends to zero with the noise, by a direct estimate which holds for the same matrix on every ring, large or small:
+\begin{equation}\label{eq:earlyring}
+ \Pro\bigl(\rd_F(\eta(x,n))\ne s\bigr)\le\min(n^2,\,nN)\,\eps\qquad\text{for all }x\in\Z_N,\ n\ge0
+\end{equation}
+(\lean{early\_ring}). The proof is that of Lemma~\ref{lem:cone}; there are only $nN$ places at which an error can have occurred before the time $n$. For times between, when $n^2\eps$ is no longer small, only the term $CN^{-c}$ is available. Whether an improved argument can reduce it is open.
+
+Equation~\eqref{eq:horizon} controls the probability of a wrong reading at each specified site and date. Bounding the probability of even one error somewhere during the entire interval would require a different estimate. At $n$ of order $\eps^{-h_0(N,c_2)}$ the last term in \eqref{eq:B} can already be of constant order.
+
+For comparison, an elementary coupling gives an upper bound on any guarantee uniform over perturbations. Run the two copies with the same randomness. At each step refresh each site independently with probability $\eps$ from the uniform law, using the same refreshes for both copies. Otherwise use $P$. After the first simultaneous refresh of all $N$ sites, the two copies agree for ever. Thus the difference in their probabilities for any event on the row at time $n$ is at most $(1-\eps^N)^n$. An error bound $\delta'<1/2$ for two distinct messages would require $1-2\delta'\le(1-\eps^N)^n$. At fixed $\delta'$ this gives an upper time scale $O(\eps^{-N})$ for this perturbation. This quantitative comparison is a calculation by hand.
+
+\subsection{Proof of Theorem B}
+
+Unroll a noisy history on the ring by putting $\tilde\eta(x,n)=\eta(x\bmod N,n)$ on the line. Each site sees the correct neighbours. However, sites separated by $N$ have identical states. In general the unrolled law need not satisfy \eqref{eq:noisy} for tests on the whole line.
+
+\begin{lemma}[\lean{Seven.Ring.price}]\label{lem:narrow}
+Let $D$ be a measurable event on line histories paid for by a budget of price $p$ with support in $[a,a+N)\times\N$. Then $\Pro(\tilde\eta\in D)\le p$.
+\end{lemma}
+
+\begin{proof}
+At each date reduction modulo $N$ is injective on the sites that the next budget value reads. A rectangle test on those sites therefore has the same bound as on the line. As in the proof of Lemma~\ref{lem:budget}, one can extend this marginal by the unperturbed law elsewhere to estimate the next budget value. Iteration gives the result. When payment holds only up to exceptional histories, the exceptional set must be null for the unrolled ring law (\lean{Seven.Ring.price\_ae}).
+\end{proof}
+
+\emph{The last level.} Keep the convention $k=1,2,\ldots$ for levels, so level $k$ has Lean index $k-1$. Let $B_k$ be its cell width and $W=3C_1$. Choose $K$ maximal with $WB_K\le N$. For times at which the line proof uses a level at most $K$, the needed strips fit and the same argument yields \eqref{eq:A}.
+
+\emph{Later times.} Translation of the underlying row commutes with observation (\lean{RingShift.see\_repeats}). Hence at most $N$ strip positions suffice at level $K$. By a union bound the probability of a failed strip at the organization date is at most
+\[
+       N\sigma_K\le N^{-c}
+       \qquad\text{(\lean{RingEnd.start\_term}).}
+\]
+In fact $N<WB_{K+1}$ gives $2\log N\le(K+2)^2\log R$. When all these strips succeed, the whole level has the right colour. The persistence argument (\lean{RingEnd.stays}) then requires absence of damage only in the specified space-time window of that level.
+
+Two choices of an auxiliary parameter separate local errors from this last damage event. The estimates allow a multiplier $0<r\le1$ with $\eps\le r\alpha^2$. To pay for local errors on descent, fix $\alpha=\alpha_0$ at the permitted threshold and take $r=\eps/\alpha_0^2$. This retains the factor proportional to $\eps$. For damage at the last level, take $\alpha=\sqrt\eps$ and $r=1$. The bound for the whole window is a constant times
+\begin{equation}\label{eq:ringdamage}
+    n\,(Q_K U_K)^2 E_K(\sqrt\eps).
+\end{equation}
+The bound \eqref{eq:error} is not sharp enough here, since it leaves a power of $4$ which grows with $K$. We include the factors which grow with the level in the quantity that is squared. Put
+\[
+   G_k(\alpha)=676^2R^{15}\,(R\,Q_kU_k)^5\,E_k(\alpha).
+\]
+\begin{lemma}[\lean{Eleven.squares}, \lean{Eleven.iterated}]\label{lem:normal}
+$G_{k+1}(\alpha)\le G_k(\alpha)^2$, and hence $G_k(\alpha)\le G_1(\alpha)^{2^{k-1}}$ for $k\ge1$.
+\end{lemma}
+\begin{proof}
+Write $w_k=RQ_kU_k$. The schedule satisfies $w_{k+1}\le R^3w_k$ (\lean{Eleven.area\_next}), so by \eqref{eq:square}
+\[
+ G_{k+1}\le676^2R^{15}\cdot R^{15}w_k^5\cdot676^2\,(Q_kU_kE_k)^2
+   \le\bigl(676^2R^{15}\bigr)^2w_k^{10}E_k^2=G_k^2,
+\]
+since $(Q_kU_k)^2\le w_k^2\le w_k^5$.
+\end{proof}
+Clearly $(Q_kU_k)^2E_k\le G_k$. For $\alpha=\sqrt\eps$ we have $G_1(\sqrt\eps)=g\,\sqrt\eps$, where $g=4\cdot676^2R^{15}(RQ_1U_1)^5$ depends on $R$ only. If $\eps\le g^{-4}$, then $G_1(\sqrt\eps)\le\eps^{1/4}$. Therefore, for all large $N$,
+\[
+   (Q_K U_K)^2 E_K(\sqrt\eps)
+       \le \eps^{\,2^{K-1}/4} \le \eps^{\,h_0(N,c_2)}
+       \qquad\text{(\lean{RingEnd.noise\_term}).}
+\]
+For the second inequality take $c_2=2^{1/(2\sqrt{\log R})}$. The bound on $\log N$ above implies $\log_2 h_0(N,c_2)\le (K+2)/2\le K-3$ for $K\ge8$. Combining the start, damage and descent estimates gives \eqref{eq:B} with a common enlarged constant.\qed
+
+The argument uses the same machine on the line and on all sufficiently large rings.

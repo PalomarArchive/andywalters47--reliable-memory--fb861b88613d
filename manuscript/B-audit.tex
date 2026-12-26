@@ -1,0 +1,176 @@
+\section{The statement, side by side}\label{app:audit}
+
+To compare Theorems~A, B and~D with the text of \Gacs, start with the definitions in \texttt{Paper/Statements.lean} and, for continuous time, in \texttt{Paper/ContinuousStatement.lean}. These files import only Mathlib and the first of them. Lean checks that the proofs establish the propositions written there. The correspondence with the printed paper requires a separate reading. For Corollary~C the comparison is with the definitions of Problem~18 (\texttt{Gacs/Paper/S06/Official.lean}) and the theorem stated in \texttt{Paper/Results.lean}.
+
+\subsection{Dictionary}
+The table lists each notion in the printed statement, what we take it to mean, and its name in the Lean file.
+
+{\small
+\begin{longtable}{@{}L{0.25\textwidth}L{0.38\textwidth}L{0.29\textwidth}@{}}
+\toprule
+\Gacs & Here & Lean\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+local state, a bit string, \pp{11} & $a\in\{0,1\}^q$ & \lstinline|State q|\\
+sites $\Z$ or $\Z_N$, nearest neighbours & the same & \texttt{line}, \lstinline|ring N|\\
+transition matrix $\mathbf P(s\mid r)$, \S2.3 & $P(r,y)\ge0$, $\sum_yP(r,y)=1$ & \lstinline|Matrix q|\\
+trajectory, 2.14 & Section~\ref{sec:results} & \texttt{Trajectory}\\
+$\eps$-perturbation of a matrix & \eqref{eq:near}, one fixed $Q$ & \texttt{Near}\\
+$\eps$-perturbation of a deterministic rule, 2.19 & deterministic case with the predecessor row observed & \texttt{Noisy}; equivalence \lean{noisy\_iff\_perturbed}\\
+``adversary'', \pp{19} & bounds conditional on a larger information set imply the visible bounds & \lean{noisy\_of\_hidden}\\
+field $F$ of a state, 3.1 & $d\ge1$ bit positions & \lstinline|Field q d|, \texttt{read}\\
+homogeneous start, \pp{20} & one state $a$ in all cells & \lstinline|w 0 = fun _ => a|\\
+``for each string $s$ there is a $\xi_s$'' & for each $s$ an $a$ with $\rd_F(a)=s$ & \lstinline|read F a = s|\\
+(3.1) with $f(t)=t^{-c_1}$ & \eqref{eq:A} & \texttt{LineBound}\\
+``there is an $\eps>0$'', $O(\eps)$ & one $\delta$ and one $C$, all $\eps\le\delta$ & order of quantifiers in \texttt{Remembers}\\
+$h_0(N,c)$, (3.2) & \eqref{eq:h0} & \texttt{h}$_0$\\
+finite space, \pp{21} & \eqref{eq:B} & \texttt{RingBound}\\
+\addlinespace[4pt]
+transition rate matrix $R(s,r)$, 2.16 & $R(r,y)\ge0$, $R(r,r_0)=0$ & \lstinline|RateMatrix q|\\
+the discrete approximation $M_\delta$, \pp{18} & \eqref{eq:slice} & \lean{RateMatrix.slice}\\
+interacting particle system $\mathrm{CCA}(R)$, 2.17--2.18 & Definition~\ref{def:process} & \texttt{Process}\\
+$\eps$-perturbation of the rates, 2.20 & each rate changes by less than $\eps$ & \texttt{NearRates}\\
+memory in continuous time, 3.1 and 3.2 & \eqref{eq:D} & \texttt{TheoremD}\\
+\end{longtable}}
+
+\subsection{The differences}
+
+\begin{enumerate}
+\item \emph{Time on a ring.} Read as a uniform bound on a wrong value for all times, the sentence on \pp{21} would exclude that a finite system forgets, which \pp{20} says it does in the end. Proposition~\ref{prop:printed} makes this precise, even for a fixed perturbed matrix. The factor $n$ in $Cn\eps^{h_0(N,c_2)}$ is motivated by the proof on \pp{220}.
+\item \emph{Organization on a ring.} We retain $CN^{-c}$ for the initial organization of the whole ring. Our argument gives no lower bound on this cost.
+\item \emph{Local errors on a ring.} The estimate includes the terms $n^{-c}$ and $C\eps$ from the infinite line.
+\item \emph{Small rings.} We require $N\ge N_0$.
+\item \emph{Noise.} The extension to a probabilistic rule in Definition~3.1 is by analogy. We specify two formulations, fixed matrix perturbations and the conditional rectangle bound. For the latter, the deterministic specialization agrees with the interpretation of Definition~2.19 which conditions on the visible history through the predecessor row.
+\item \emph{Uniformity.} For a given $c$ the matrix, field, noise threshold and error constant are chosen before the message. For each message the initial state is chosen before the noise level and the noise law.
+\item \emph{Continuous time.} We know of no difference between Theorem~D and Theorem~3.2. The text does not say in which sense the processes converge for $\delta\to0$; we take the joint laws at finitely many places and times. Theorem~3.2 names no function $f$. We have $f(t)=t^{-c}$, where $c>0$ can be prescribed and the matrix depends on it.
+\item \emph{Theorem~E} has no counterpart in the printed text.
+\end{enumerate}
+
+\par\medskip
+\subsection{The Lean text}
+
+We reproduce the definitions which matter most. The full file is part of the release.
+
+\begin{lstlisting}[prebreak={},aboveskip=5pt]
+abbrev State (q : ℕ) := Fin q → Bool
+abbrev Context (q : ℕ) := State q × State q × State q
+abbrev History (X : Type) (q : ℕ) := ℕ → X → State q
+
+structure Matrix (q : ℕ) where
+  prob : Context q → State q → ℝ
+  range : ∀ r y, prob r y ∈ Set.Icc (0 : ℝ) 1
+  total : ∀ r, ∑ y, prob r y = 1
+
+def Past {X : Type} {q : ℕ} (n : ℕ) (H : Set (History X q)) : Prop :=
+  MeasurableSet H ∧ ∀ w u, (∀ m ≤ n, w m = u m) → w ∈ H → u ∈ H
+
+def Noisy (v : Neighbours X) (P : Matrix q) (a : State q) (ε : ℝ)
+    (μ : Measure (History X q)) : Prop :=
+  IsProbabilityMeasure μ ∧ (∀ᵐ w ∂μ, w 0 = fun _ => a) ∧
+  ∀ n (S : Finset X) (A : X → Context q → Finset (State q)) H, Past n H →
+    μ.real (H ∩ {w | ∀ x ∈ S, w (n+1) x ∈ A x (context v w n x)}) ≤
+      ∫ w in H, ∏ x ∈ S, min 1 (mass P (context v w n x)
+        (A x (context v w n x)) + ε) ∂μ
+
+def LineBound (F : Field q d) (s : State d) (c C ε : ℝ)
+    (μ : Measure (History X q)) : Prop :=
+  ∀ (x : X) (n : ℕ), 0 < n →
+    μ.real {w | read F (w n x) ≠ s} < (n : ℝ) ^ (-c) + C * ε
+
+def Remembers (P : Matrix q) (F : Field q d) (c : ℝ) : Prop :=
+  ∃ C δ : ℝ, 0 < C ∧ 0 < δ ∧ δ ≤ 1 ∧
+  ∀ s : State d, ∃ a : State q, read F a = s ∧
+  ∀ ε : ℝ, 0 < ε → ε ≤ δ → ∀ μ, Noisy line P a ε μ → LineBound F s c C ε μ
+
+def TheoremA : Prop :=
+  ∀ c : ℝ, 1 < c → ∃ (q d : ℕ) (P : Matrix q) (F : Field q d),
+    Remembers P F c ∧ RemembersMatrix P F c
+\end{lstlisting}
+
+And for continuous time:
+\begin{lstlisting}[prebreak={},aboveskip=5pt]
+structure RateMatrix (q : ℕ) where
+  rate : Context q → State q → ℝ
+  nonneg : ∀ r y, 0 ≤ rate r y
+  center : ∀ r, rate r r.2.1 = 0
+
+def Process (R : RateMatrix q) (a : State q)
+    (ν : Measure (ℝ≥0 → ℤ → State q)) : Prop :=
+  IsProbabilityMeasure ν ∧
+  ∀ (I : Finset (ℝ≥0 × ℤ)) (y : ℝ≥0 × ℤ → State q) (δ : ℕ → ℝ)
+    (h : ∀ k, R.Fine (δ k)) (μ : ℕ → Measure (History ℤ q)),
+    Tendsto δ atTop (𝓝 0) →
+    (∀ k, Trajectory line (R.slice (h k)) a (μ k)) →
+    Tendsto (fun k => (μ k).real
+        {w | ∀ p ∈ I, w ⌊(p.1 : ℝ) / δ k⌋₊ p.2 = y p}) atTop
+      (𝓝 (ν.real {w | ∀ p ∈ I, w p.1 p.2 = y p}))
+
+def NearRates (R R' : RateMatrix q) (ε : ℝ) : Prop :=
+  ∀ r y, |R'.rate r y - R.rate r y| < ε
+
+def TheoremD : Prop :=
+  ∀ c : ℝ, 0 < c →
+    ∃ (q d : ℕ) (R : RateMatrix q) (F : Field q d) (C δ : ℝ),
+    0 < C ∧ 0 < δ ∧
+    ∀ s : State d, ∃ a : State q, read F a = s ∧
+    ∀ ε : ℝ, 0 < ε → ε ≤ δ → ∀ R' : RateMatrix q, NearRates R R' ε →
+      (∃ ν, Process R' a ν) ∧
+      ∀ ν, Process R' a ν →
+        (∀ᵐ w ∂ν, w 0 = fun _ => a) ∧
+        ∀ (x : ℤ) (t : ℝ≥0), 0 < t →
+          ν.real {w | read F (w t x) ≠ s} < (t : ℝ) ^ (-c) + C * ε
+\end{lstlisting}
+(These excerpts omit some implicit arguments.) The theorems are \lstinline|Memory.theoremA : TheoremA| and \lstinline|Memory.theoremB : TheoremB| in \texttt{Paper/Results.lean}, and \lstinline|Memory.theoremD : TheoremD| in \texttt{Paper/SmallNoise.lean}. Theorem~E is \lstinline|Memory.theoremE| for discrete and \lstinline|Memory.theoremE'| for continuous time, in the same file. The Lean statements allow every $\beta<1$; for $\beta\le0$ they say nothing.
+
+\subsection{Questions a reader may ask}
+
+\emph{Could the hypothesis be empty?} No. Noisy histories exist for every matrix, start and level (\lean{noisy\_exist}), and trajectories exist for every perturbed matrix; the latter is a part of Theorem~A.
+
+\emph{Could the hypothesis of Theorem~D be empty, since it asks for the convergence of all approximations?} No. The process exists for all rates, and there is only one (\lean{process\_exists}, \lean{process\_unique}).
+
+\emph{Could the rule be trivial, for example one which never changes?} The theorem holds for a class of noise which includes matrices with positive entries. A rule which only copies its state forgets under such noise. Also Corollary~C, whose statement was written by others, would not follow.
+
+\emph{Could the rule depend on the noise level?} No, see the order of the quantifiers.
+
+\emph{Does ``read'' use anything but the state of one cell?} No. \lstinline|read F (w n x)| is a function of the state of the cell $x$ at time $n$, namely some of its bits.
+
+\subsection{Where the lemmas are}
+
+{\small
+\begin{longtable}{@{}L{0.12\textwidth}L{0.4\textwidth}L{0.42\textwidth}@{}}
+\toprule
+Printed & Content & Declaration in the proof\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+10.5 & damage of the next level & \lean{Ten.lemma105}\\
+(11.10) & error probabilities & \lean{Eleven.estimate1110}\\
+16.1 & cover & \lean{Gap15.funded.cover}\\
+16.3, 20.6 & attribution, entry & \lean{Base.entry}\\
+16.4 & clocks of a covered colony & \lean{Base.clocks}\\
+16.5 & bounds for the work period & \lean{Twenty.lower\_period}, \lean{Twenty.upper\_margin}\\
+17.2 & healing & \lean{GTargets.relight\_bound}\\
+18.1 & mail & \lean{Shelter.common\_latch}\\
+19.7 & correct computation from the packets & \lean{Ribbon.correction}, \lean{Nineteen.unpack\_close}\\
+20.1 & the colony obeys the rule of the next level & \lean{Base.played}, \lean{Base.entryAndSeen}\\
+20.4 & decisions & \lean{Decision.correct}\\
+20.7 & both halves of an update refer to the same time & \lean{Twenty.atomic\_pair}\\
+20.8 & growth of a new cell & \lean{Twenty.grows\_fixed}\\
+21.3 & local transport of colour & \lean{Base.localTransport}\\
+21.4 & colour persists & \lean{SelfOrg.lasting}\\
+21.5 & spreading & \lean{Lift21.advance}\\
+21.8 & from a level to the one below & \lean{SteadyBirth.descend}\\
+21.10 & following a germ & \lean{Follow.follow}, \lean{Pressure.laws}\\
+21.11 & growth & \lean{Race.blockGrowth}\\
+21.12 & colour of the new colonies & \lean{Frontier.originTraceProved}\\
+21.14 & one level up & \lean{Lift21.paidTransfer}\\
+\S21.4 & rings & \lean{RingRace.full\_grow}\\
+\pp{18} & the limit $\delta\to0$ exists & \lean{Continuous.exists\_all}\\
+7.3 & simulation of a variable-period cell by rates & \lean{Machine.simulate}, \lean{Strong32.tuned}\\
+7.21 & from there to Theorem~3.2 & \lean{Gacs.theorem32\_one\_matrix}, by another argument\\
+\end{longtable}}
+
+We abbreviate module and namespace prefixes. Each row points to the part of the formal argument serving the indicated purpose. The correspondence was made by hand. The formal versions often have other hypotheses than the printed ones, as explained in Section~\ref{sec:changes}.

@@ -1,0 +1,53 @@
+\section{The formal proof}\label{sec:formal}
+
+\subsection{What is checked}
+
+The proof is written in Lean~4~\cite{Lean4} on top of the library Mathlib~\cite{Mathlib}. The release contains \numModules\ files with about \numLines\ lines, not counting Mathlib. Table~\ref{tab:files} shows the entry points. The release specifies nineteen checks in \texttt{Paper.lean}, including Theorems~A, B, D and~E, Corollary~C, the bound \eqref{eq:horizon} and the propositions on the germs of one cell, the repeating row, the frozen row and the printed ring estimate. Each compares the output of \lstinline|#print axioms| with the expected three axioms of Lean (propositional extensionality, classical choice and soundness of quotients). An added axiom or a proof gap carried by one of these declarations changes its reported dependencies and fails the check. The file \texttt{Paper/Examples.lean} contains further checks.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}L{0.32\textwidth}L{0.62\textwidth}@{}}
+\toprule
+File & Content\\
+\midrule
+\texttt{Paper/Statements.lean} & all definitions needed for Theorems A, B and E(a), and the three statements; imports Mathlib only\\
+\texttt{Paper/Results.lean} & Theorems A and B; Corollary C; existence of noisy histories; on finite space a bound without the time is impossible\\
+\texttt{Paper/Continuous\allowbreak Statement.lean} & the further definitions needed for Theorems~D and~E(b), and the two statements; imports the first file and Mathlib only\\
+\texttt{Paper/SmallNoise.lean} & Theorems~D and~E; the early bound on rings\\
+\texttt{Paper/Cone.lean}, \texttt{Paper/ConeRates.lean} & Lemmas~\ref{lem:cone} and~\ref{lem:slow}\\
+\texttt{Paper/Continuous.lean} & existence and uniqueness of the process\\
+\texttt{Paper/Noise.lean} & deterministic noise with the stated filtration, hidden information and the ring horizon\\
+\texttt{Paper/Lock.lean}, \texttt{Paper/LockRules.lean} & the repeating row of Section~\ref{sec:obstruction}\\
+\texttt{Paper/Examples.lean} & the examples listed in Appendix~\ref{app:departures}\\
+\texttt{Paper/PrintedRing.lean} & the proof behind Proposition~\ref{prop:printed}\\
+\texttt{Race/} & growth: Section~\ref{sec:growth} and Appendix~\ref{app:growth}\\
+\texttt{Ring\emph{\ldots}.lean}, \texttt{Race33/} & finite space: Section~\ref{sec:rings}\\
+\texttt{Cont32/}, \texttt{Strong32/}, \texttt{Power32/} & continuous time: Section~\ref{sec:continuous}\\
+\texttt{Gacs/Paper/S\emph{nn}/} & the sections of \cite{Gacs2001}, by number\\
+other folders & parts of the proof that a colony simulates a cell\\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\caption{Where to find things in the release.}\label{tab:files}
+\end{table}
+
+\subsection{What the size means}
+
+The formal proof is very long compared to the paper, which has about 230 pages. Much of the work concerns \S\S14--20: the proof that the colonies do what they should for each way in which a single island of damage may lie. In print many of these cases are covered by a remark. In Lean each one is a chain of statements on what a cell sees at which time. A further large part is the program of \S19, which is given by explicit rule text together with a proof that the interpreter, which runs on the cells of a colony, carries it out in time.
+
+The files bear traces of how they came about. Numbers in the names of folders, as in \texttt{Lift21}, are dates or sections of~\cite{Gacs2001}. Comments mention the working names of the AI agents, such as \texttt{CLAUDE\_7} or \texttt{BUILDER}, and a few of them mention scripts (\texttt{gen\_\ldots.py}) which wrote long files of case distinctions. The output of the scripts is in the release, and this is what Lean checks. There are lemmas which were superseded, and different styles. We have not polished the files. The mathematical content of the new part can be read in \texttt{Race/Follow.lean}, \texttt{Race/Ascent.lean} and \texttt{Race/Climb.lean}, about 660 lines. The first two do not mention the machine; the third uses only its coins.
+
+\subsection{What was done to check the statement}
+
+Lean checks a proof against a formal statement. To assess whether that statement captures the intended mathematics, a reader can make five comparisons.
+\begin{itemize}
+\item Compare Section~\ref{sec:results} with \texttt{Paper/Statements.lean}. The proof of \lean{Memory.theoremB\_iff} identifies Theorem~B with the library statement. Theorem~A follows by \lean{Memory.one\_matrix} using the translations of the line and matrix bounds.
+\item In the same way compare the definitions for continuous time in Section~\ref{sec:rates} with \texttt{Paper/\allowbreak Continuous\allowbreak Statement.lean}. That the process defined there is the one of the library is \lean{Memory.process\_iff}. The theorems \lean{Memory.process\_exists} and \lean{Memory.process\_unique} show that the definition describes exactly one process.
+\item Check the definition of the past, the equivalence for deterministic rules and the direction of the implication for hidden information in \texttt{Paper/Noise.lean}. The existence theorem \lean{Memory.noisy\_exist} rules out empty noise classes.
+\item Compare the three definitions in \texttt{Gacs/Paper/S06/Official.lean} and the conclusion in \texttt{Paper/Results.lean} with the version of Problem~18 cited in~\cite{Mathathon}.
+\item Compare the use of the printed proof with the particular readings and changes in Appendices~\ref{app:audit} and~\ref{app:departures}.
+\end{itemize}
+
+\subsection{How to check the result}
+
+The whole release was compiled once from its sources in an empty directory, in a single run, with nothing taken over from earlier builds. The parts of Mathlib that are needed were compiled from source too. Appendix~\ref{app:checking} gives the versions, the commands, the time, and what one needs to repeat it. Before that, in the course of the project, the compiled declarations of the proofs of Theorems~A, B and~D had been replayed through the kernel of Lean in stages. The statements were also compared mechanically. The file \texttt{comparator/Challenge.lean} of the release states Theorems~A, B, D and~E and Corollary~C with all their definitions, on top of Mathlib only and without proofs. The command \texttt{lake comparator}, which comes with Lean, confirmed that the release proves exactly these statements with these definitions and with the three axioms only, and replayed the whole proof through the kernel (Appendix~\ref{app:checking}). The kernel in all these checks is Lean's own. For a check by an independent implementation there is a second version of the release, in the module format of Lean. It has the same theorems with the same definitions. Some proofs are adapted to the format, and in a few files the wording was changed because that implementation could not finish some steps in the original form. The independent kernel \texttt{con-ron} accepted the whole proof of this version, again within \texttt{lake comparator}. Another one, \texttt{nanoda}, ran out of memory and gave no verdict.

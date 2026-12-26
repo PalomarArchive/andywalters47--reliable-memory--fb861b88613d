@@ -1,0 +1,72 @@
+\section{A row that never settles}\label{sec:obstruction}
+
+The new part of the proof starts from a difficulty in the printed one. This section explains it.
+
+\subsection{The contest of the germs}
+
+Fix a level. A \emph{home} is a germ: a run of consecutive cells with a common centre, in which each cell knows its address relative to the centre. A home may extend up to about $\tfrac52Q$ cells to each side of its centre, and its full size is $5Q$. When a home is full it can start the work of a colony. A home lives in \emph{stages}. A stage which starts at the age $A$ with $m$ cells ends at the age $A+Rm$. In the first tenth of it the home finds its two ends, counts its cells, and spreads the result; the central cell tosses a coin, the \emph{dominant bit}, for the stage. In the rest of the stage the home tries to grow in one direction, taking cells of other homes where it must.
+
+So one needs a rule which decides, when two homes meet, which may take cells from which. The printed rule (\pp{137}) looks at three things. Consider a cell $x$ of a home $G$ and the home $G'$ which attacks $x$, say from the left. If $G$ is still incomplete on its right, then
+\begin{enumerate}[label=(\alph*)]
+\item $G'$ wins if it is complete on its left;
+\item $G'$ wins if its size is more than $\tfrac54$ of the size of $G$;
+\item otherwise, if the sizes are within the factor $\tfrac54$, $G'$ wins if its bit is $1$ and the bit of $G$ is $0$.
+\end{enumerate}
+If both are complete on the respective sides, only the bits count. The rule in the other direction is the mirror image. The motive of (a) is that a home which has finished one side should be able to finish the other.
+
+Lemma~21.11 (\pp{211}) argues as follows. Follow a home of size $L$. Either it soon is replaced by, or grows into, a home of size at least $\tfrac54L$, or it is \emph{stalled} by a neighbour of about the same size. In the second case look at the next few coin tosses of the two homes. With probability at least $2^{-5}$ they are $1$ for the one and $0$ for the other, and then the first home advances, ``so the current step is not a stalling step''. There can be only $O(\log Q)$ steps in which the size grows by the factor $\tfrac54$, so in a long time a colony must appear.
+
+\subsection{The example}
+
+Clause (a) makes the size and the bits irrelevant in some positions, and advancing at one end does not mean becoming larger. Both facts together make progress hard to measure.
+
+Put homes of equal size $5Q-s$, with $2\le s\le Q$ and $Q$ even, side by side without gaps, all complete on the left and lacking $s$ cells on the right. Every home wants to grow to the right. The cell to be taken belongs to a home which is incomplete on its right, and the attacker is complete on its left. So by (a) the attacker wins \emph{whatever the bits are}. All homes gain $s$ cells on the right, and each loses $s$ cells on the left to its left neighbour. Now they are complete on the right and lack $s$ cells on the left, and in the next stage everything happens in the other direction. After two stages the arrangement of addresses returns to its starting position (Figure~\ref{fig:row}). The bits may be different.
+
+\begin{figure}[ht]
+\centering
+\input{fig-row}
+\caption{The repeating row, computed from the model of Proposition~\ref{prop:row} with $Q=8$ and $s=8$: five homes on a cyclic row of 160 cells, during six stages. The shades distinguish the homes, and the white labels show the dominant bits, which were drawn at random. The homes only shift to and fro. This is the simplified model with a common clock, not a simulation of the full automaton.}
+\label{fig:row}
+\end{figure}
+
+\begin{proposition}[\lean{Lock.printed\_locks}]\label{prop:row}
+Let $Q$ be even and $2\le s\le Q$. All homes record their true ends, size, direction and an arbitrary bit simultaneously. Each stage then applies the synchronous update of \texttt{Paper/Lock.lean} at least $s$ times. It applies the printed comparison to the target and its neighbour on the far side, with the stated direction and address tests. Start with the periodic arrangement above. For every sequence of bits there exists an infinite run. In every such run, at each recording every home has size $5Q-s$ and its two ends are never both complete.
+\end{proposition}
+
+The equivalence \lean{Lock.less\_iff} relates the comparison predicate to the transcription of the clauses on \pp{137}, with matching arm lengths. The agreement of this transcription with the printed instructions is a separate judgement.
+
+\subsection{What this means for the printed argument}
+
+Two steps in the proof of Lemma~21.11 need more than the text provides.
+\begin{itemize}
+\item The main step is the sentence quoted above. In the example each home always advances if it wants to, and no home ever becomes larger, whatever the coins are. So one needs a further reason why advancing should lead to growth, in order to bound the number of successful steps by $O(\log Q)$.
+\item The bounds of tests which are chosen on the way are multiplied, according to the inequality (7.11). For this the bounds have to be fixed in advance (Section~\ref{sec:prices} and item~T3 in Appendix~\ref{app:departures}). In (21.18) a step that has turned out differently gets the impossible test, with the bound $0$, so there the bound depends on earlier outcomes.
+\end{itemize}
+The second point can be settled without changing the machine, by means of prices fixed in advance. For the first we found no argument with the printed comparison.
+
+\subsection{The printed comparison in simulations}\label{sec:machine}
+
+The example has equal homes in step with each other. Do such rows arise from a fresh start? We simulated one growth period on a ring, starting with germs of one cell, without noise, homes being treated as units. Two conventions of the printed rule were read in the way which is clearly intended (the end of Appendix~\ref{app:departures}). Figure~\ref{fig:scan} and Table~\ref{tab:fresh} show how often no home was ever full.
+
+\begin{figure}[ht]
+\centering
+\input{fig-scan}
+\caption{How often no home was ever full during one growth period with the printed comparison, as a function of the room on the ring, that is, the ring size divided by $5Q$. Vertical bars are $95\%$ confidence intervals. With our comparison (Section~\ref{sec:rank}) a full home appeared in each of the same number of runs.}
+\label{fig:scan}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\input{tab-scan}
+\par\medskip
+\caption{The numbers behind Figure~\ref{fig:scan}. Each run has the length of $80$ stages of a home of size $5Q$. A zero in $20{,}000$, $10{,}000$ or $4{,}000$ runs means a frequency below $0.02\%$, $0.04\%$ or $0.1\%$ with confidence $95\%$. The program, the script with all parameters and seeds, and its output are \texttt{fresh.c}, \texttt{scan.py} and \texttt{scan.csv} in the folder \texttt{sim} of the source of this paper.}
+\label{tab:fresh}
+\end{table}
+
+The effect needs a ring of a special size. It appears when there is not enough room for two full homes, but enough for two rivals of nearly full size, and is largest at a room of about $1.75$. At a room of $2$ or more we saw no such case. So this is an effect of small rings, and says nothing directly about the line. More time does not help: at a room of $1.7$ and with $Q=8$ the frequency was $4.35\%$, $4.42\%$ and $4.17\%$ after $20$, $80$ and $320$ stages. With our comparison the few exceptions were only late. In $100{,}000$ further runs of $20$ stages at this room there were two without a full home, and both had one when we let them run for $80$ stages. The effect is sensitive to the clocks. If the speed of every home varies at random by up to $2\%$ from stage to stage, the frequency at $Q=8$ and rooms of $1.7$ and $1.8$ falls to $2.80\%$ and $2.14\%$; with $10\%$ there were $3$ and $9$ cases in $20{,}000$ runs.
+
+The program simplifies the machine. Homes are treated as units. In the runs with our comparison a full home always has priority, and the rule that a home which is larger by two ranks may take cells at any time (item~2 of Section~\ref{sec:rulechange}) is left out. These are observations, not theorems.
+
+\emph{A new attempt in every period.} A home which is not full at the end of its growth period dissolves, and its cells begin again with new coins (\pp{134}). So a row of this kind lasts for at most one work period, and cannot by itself keep a colony from appearing later. The example does not refute Theorem~3.1 for the machine with the printed comparison. It concerns the length of time that is allowed for a colony to appear, on which the proof of Lemma~21.12 relies (item~G16 in Appendix~\ref{app:departures}). Whether that machine remembers its bit, with a weaker bound for the growth, is open. We expect that it does.
+
+We met other obstacles of this kind when we worked out the printed argument in detail; they are listed with the changes in Section~\ref{sec:rulechange}. The common cause is that ``wins against'' is not an order. A home which loses a cell loses it to a home which need not be better in any fixed sense, so one cannot follow the winner and find something that has increased. The next section uses a comparison which is an order.

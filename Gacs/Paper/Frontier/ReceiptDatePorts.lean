@@ -1,0 +1,38 @@
+module
+
+public import Gacs.Paper.Frontier.ReceiptDateCurrent
+public import Gacs.Paper.Frontier.ReceiptLeaseDone
+
+/-! §§18–20.7. Pass the physical date result to the actual guarded receipt, without a synchronous start. -/
+
+@[expose] public section
+
+namespace Gacs.Paper.Frontier.WorkBand.Cycle.MailTime
+open MeasureTheory Eleven Twelve Thirteen Nineteen Twenty
+open scoped Classical
+noncomputable section
+
+open Gacs.Paper.Uniform Live Live.Access Live.Parity Live.Parity.Height
+open Fourteen Fifteen Seventeen Stage Stage.Ballot Stage.Pending
+open Loading Loading.Post Caller.Field ClearLine Reserve Reserve.Mouth
+
+namespace Freshness
+set_option maxRecDepth 3000
+
+variable {g : Goal} {K : ℕ} (a : Assembly.Sized g K (Live.Recover.Receiver.literal 305 128))
+  {δ : ℝ} (j : Stage a.design δ)
+  {o : ℤ} {k : Bool} {f : Live.Field} {lo hi beginAt anchor cut start finish : Time}
+  {n head pivot : ℕ} {ink : Ribbon.Ink}
+  (b : Stretch j o lo hi pivot)
+  (path : Passage a j o lo k n start finish head beginAt anchor cut ink)
+  (last : cut ≤ hi)
+local notation "Src" => ClearLine.indices a j (Post.body j o (!k)) k
+local notation "Dst" => ClearLine.indices a j o k
+local notation "Stop" => settledBy j.s beginAt
+
+end Freshness
+
+end
+end Gacs.Paper.Frontier.WorkBand.Cycle.MailTime
+
+

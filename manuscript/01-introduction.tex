@@ -1,0 +1,52 @@
+\section{Introduction}\label{sec:intro}
+
+Can a row of unreliable cells remember one bit for ever? Each cell has a finite number of states. At each tick of a clock it looks at its own state and at those of its two neighbours, and takes a new state by a fixed rule, which may use randomness. With a small probability $\eps$ something goes wrong, in each cell and at each step anew. There is no cell which is better than the others, no central control, and the errors go on for ever.
+
+Every single cell will sooner or later lose what it stores, and it seems that the memory of the whole row must be lost with it. In two dimensions this is not so. Toom~\cite{Toom1980} found a very simple rule under which an infinite sheet of cells keeps a bit for ever. For one dimension the \emph{positive rates conjecture} said that it is impossible: a one-dimensional rule with neighbours in which every transition has a positive probability has only one invariant measure, and forgets its start. There were good reasons for it. In equilibrium statistical mechanics a one-dimensional system with short-range interaction has no phase transition, and no simple rule was known to work. Gray proved the conjecture for some classes of rules in continuous time~\cite{Gray1982}.
+
+The conjecture is false. After ideas of Kurdyumov~\cite{Kurdyumov1978}, and of Tsirelson~\cite{Tsirelson1978}, who used a hierarchy built from outside, \Gacs~\cite{Gacs1986} constructed a rule in which the hierarchy is part of the state of the cells. The construction was then extended in the long paper~\cite{Gacs2001}. There the rule \emph{organizes itself}: all cells may start in the same state. The work is accompanied by a reader's guide by Gray~\cite{Gray2001}, which is itself more than forty pages long. The proof is famous for its length and difficulty. In 2024 \Gacs\ published a thoroughly revised version on the arXiv, and it is this version that we refer to throughout. The theorem is used as a building block in later work, for example by Marsan, Sablik and T\"orm\"a~\cite{Marsan2025}. For another way to build self-simulating hierarchies, by the fixed-point method, see the survey~\cite{Torma2021}.
+
+This paper reports on a proof of the first two main theorems of~\cite{Gacs2001}, Theorems~3.1 and~3.2, that has been checked by a computer. They say the same thing in discrete and in continuous time. The automaton is not literally his. The theorems say that a rule with certain properties exists, so one may prove them with any rule, and we use a modified version of \Gacs's rule, with a different contest between growing colonies and many smaller changes. The plan of his proof carried over from beginning to end, with new arguments at two places.
+
+\begin{thmA}[short form]
+For every $c>1$ there is a probabilistic nearest-neighbour rule on $\Z$ with finitely many states, and a field of its states, such that each value of the field can be remembered from a start in which all cells have the same state: at each place and time $n\ge1$ the field has a wrong value with a probability less than $n^{-c}+O(\eps)$, for each small $\eps$ and any noise of size $\eps$.
+\end{thmA}
+
+\begin{thmD}[short form]
+For every $c>0$ there are nearest-neighbour rates on $\Z$ with finitely many states, and a field of the states, such that the same holds in continuous time, with the bound $t^{-c}+O(\eps)$ for all $t>0$, for each small $\eps$ and every change of the rates by less than $\eps$.
+\end{thmD}
+
+Neither bound is good at early times, where $n^{-c}$ is large. But a wrong value at an early time needs an error nearby, and this is rare. Together the two estimates give a bound for all times.
+
+\begin{thmE}[short form]
+For every $\beta$ with $0<\beta<1$ there are a rule as in Theorem~A, and rates as in Theorem~D, for which the probability of a wrong value is at most $\eps^\beta$ at each place and each time, for each small $\eps$.
+\end{thmE}
+
+The precise statements, also for finite rings (Theorem~B), are in Section~\ref{sec:results}. As a corollary we obtain the negation of the positive rates conjecture, in the exact form of a published formal problem (Corollary~C).
+
+\subsection{The new arguments}\label{sec:newarg}
+
+Our proof follows \Gacs's proof section by section, with the changes listed in Section~\ref{sec:changes} and Appendix~\ref{app:departures}. One step in the proof of Theorem~A is new, and it may be of interest by itself. In a row in which all cells are equal, a hierarchy can only arise if some groups of cells, called germs, grow at the expense of others. Each germ knows its size, and tosses a coin from time to time. What rule for the contest between neighbours ensures that soon, near each place, one of them reaches the full size?
+
+The printed rule compares sizes up to a factor $\frac54$, uses the coins in case of a near tie, and gives a germ which is complete on one side an advantage on the other. The last clause lets a germ which has finished one side finish the other. It also makes progress hard to measure, since a germ may gain on one side what it loses on the other (Section~\ref{sec:obstruction}). We did not find a complete proof for this rule, and use a different comparison. Our rule compares the \emph{number of digits} of the size, and then the coins. Then the winner of a contest is always strictly stronger than the loser. One cannot predict which germ will survive, but one can \emph{follow the winner}: near a germ of a given strength there will always be one at least as strong, at a distance which is bounded by its own size. From this we get growth by a bet on boundedly many coins at each scale, with a probability of success which does not depend on the number of scales (Section~\ref{sec:growth}). The combinatorial part does not mention cellular automata, and is proved in full in Appendix~\ref{app:growth}.
+
+The second new argument belongs to Theorem~D. In continuous time the cells have to keep their own time, with a clock that has a finite number $N$ of positions. For a fixed $N$ such a clock is sometimes wrong, with a probability that does not depend on the noise. The printed route therefore leads to a matrix for each tolerance. To get one matrix for all noise levels we follow a wrong bit back in time to its origin. A cell which is merely late does not invent a wrong bit, so the origin is always a real error, which costs a factor $\eps$; and the errors of the clocks only decide how far away it can be (Section~\ref{sec:continuous}).
+
+\subsection{What this paper claims, and what it does not}\label{sec:claims}
+
+\begin{enumerate}[label=\arabic*.]
+\item \emph{The theorems are \Gacs's.} We claim no new theorem about cellular automata as far as Theorems~A and~D are concerned, and the idea of the proof is that of~\cite{Gacs2001}. Theorem~E is not stated there. It is a modest addition, which follows from Theorems~A and~D by an elementary estimate for early times.
+\item \emph{The statements are his Theorems~3.1 and~3.2.} Theorem~A is the statement of Theorem~3.1 for infinite space, for a class of noise which includes his. Theorem~D is Theorem~3.2, which is stated for infinite space only, with an explicit function of the time. What Theorem~3.1 says about finite space is Theorem~B, and here our statement differs from the printed sentence: it contains the time as a factor, and a further term. Section~\ref{sec:rings} gives the reasons. Appendix~\ref{app:audit} is written for readers who want to compare the statements.
+\item \emph{The machine is a variant of his.} For a computer every detail of the construction has to be fixed, and in doing this we changed the automaton in many places, sometimes for convenience and sometimes because we could not complete the argument otherwise. The changes are listed in Appendix~\ref{app:departures}.
+\item \emph{Two steps have a new proof.} The first is Lemma~21.11, the growth of the first colonies. We could not complete the printed argument for it; Section~\ref{sec:obstruction} explains where the difficulty lies. We changed the rule for the contest of the germs and proved growth for the changed rule (Section~\ref{sec:growth}). The second is the last part of the proof of Theorem~D (Section~\ref{sec:continuous}).
+\item \emph{The printed rule for the contest.} We do not know whether the machine works with the printed comparison of germs, and expect that it does. Section~\ref{sec:machine} says what we observed. Some auxiliary statements are used with an additional hypothesis or another constant. Appendix~\ref{app:departures} lists them with the reasons.
+\item \emph{The other theorems of \cite{Gacs2001}}, on long messages and on computation, are not treated.
+\end{enumerate}
+
+We know of no earlier machine-checked proof of these theorems, or of any refutation of the positive rates conjecture.
+
+\subsection{How to read this paper}
+
+Section~\ref{sec:results} contains the definitions and theorems. A reader who only wants to check what has been proved can go from there to Appendices~\ref{app:audit} and~\ref{app:checking}. Sections~\ref{sec:memory} and~\ref{sec:outline} explain how the machine works and how the proof is organized. Section~\ref{sec:changes} lists the main changes. The new mathematics is in Sections~\ref{sec:obstruction} and~\ref{sec:growth}, with complete proofs of the combinatorial part in Appendix~\ref{app:growth}, in Section~\ref{sec:rings} on finite space, and in Section~\ref{sec:continuous} on continuous time and on Theorem~E. Section~\ref{sec:formal} is about the Lean files, and Section~\ref{sec:ai} about the use of AI.
+
+Names in typewriter font such as \lean{Follow.follow} are those of declarations in the release. For readability we leave out leading parts of long names. Page and item numbers without a reference are those of the 2024 revision of~\cite{Gacs2001}.

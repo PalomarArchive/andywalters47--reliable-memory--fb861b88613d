@@ -1,0 +1,90 @@
+\section{How the machine remembers}\label{sec:memory}
+
+This section describes the mechanism without proofs. The idea is due to Kurdyumov~\cite{Kurdyumov1978} and Tsirelson~\cite{Tsirelson1978}, and its realization to \Gacs~\cite{Gacs1986,Gacs2001}. A longer introduction is Gray's guide~\cite{Gray2001}.
+
+\subsection{Why one dimension is hard}
+
+Suppose that every cell stores one bit, that almost all cells store $0$, and that a long interval of cells stores $1$ by an unlikely accident. A cell at the border of the interval sees zeros on one side and ones on the other. Nothing in its neighbourhood tells it which of the two is the island and which is the sea. In two dimensions a simple local rule of Toom~\cite{Toom1980} eats every finite island from its corner. In one dimension an interval has no corner. The knowledge of what is large and what is small has to come from an organization of the cells, and that organization is itself made of cells which fail.
+
+\subsection{Colonies}\label{sec:colony-scales}
+
+Take $Q$ consecutive cells and let them work together as one \emph{colony}. Each cell knows its address $0,\dots,Q-1$ in the colony and its age, that is, how far the colony has got in its current work period. Over a work period with nominal length $U$ the colony
+\begin{enumerate}[label=\arabic*.]
+\item collects the information of the two neighbouring colonies, through mail tracks which run along the cells;
+\item computes, with its cells as the tape of a computer, what a single cell would do next if it saw what the three colonies store together;
+\item writes the result back, encoded redundantly.
+\end{enumerate}
+So a colony behaves like a cell of a second automaton, with cells $Q$ times as wide. The simulated step takes a time between specified lower and upper bounds. Neighbouring colonies may reach the same age at different times. If the simulated automaton is of the same kind as the simulating one, the colonies form colonies in their turn, and so on (Figure~\ref{fig:colonies}). In \Gacs's construction each level $k$ has its own colony size $Q_k$ and period $U_k$, both of which grow with $k$. In our version $Q_k=R^{k+1}$ as in print, and $U_k$ is of the order of $R\,Q_k\,a^{k+1}$, with a constant which depends on the length of the program. Here $a$ and $R$ are large integers fixed by the exponent $c$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+ % level 3
+ \draw[fill=soft] (0,24) rectangle (108,30);
+ \node[font=\footnotesize] at (54,27) {one cell of level 3};
+ % level 2
+ \foreach \i in {0,...,5} {\draw[fill=soft!55] (18*\i,12) rectangle (18*\i+18,18);}
+ \node[font=\footnotesize] at (27,15) {level 2};
+ % level 1
+ \foreach \i in {0,...,35} {\draw (3*\i,0) rectangle (3*\i+3,6);}
+ \foreach \i in {6,...,11} {\draw[fill=softwarm] (3*\i,0) rectangle (3*\i+3,6);}
+ \draw[gray] (0,24)--(0,18) (108,24)--(108,18);
+ \draw[gray] (18,12)--(18,6) (36,12)--(36,6);
+ \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (18,-1.5)--(36,-1.5) node[midway,below=4pt,font=\footnotesize]{a colony of $Q_1$ cells};
+ \node[right,font=\footnotesize] at (109,3) {level 1};
+\end{tikzpicture}
+\caption{Colonies within colonies (schematic, with six cells to a colony). A colony of level-1 cells acts as one cell of level 2, and a colony of these as one cell of level 3. Only the cells of level 1 exist physically.}
+\label{fig:colonies}
+\end{figure}
+
+\subsection{Why errors become rare}\label{sec:islands}
+
+The relevant unit of damage is a small region of space and time. Faults within it may leave arbitrary states. In a protected colony the cells outside an isolated damaged region can restore the structure, and redundancy permits the recovery of the stored information. We discuss the conditions on the surrounding colony in Section~\ref{sec:outline}.
+
+For damage to persist at the next level a window must contain suitably separated lower-level damage. We can cover the possible locations by a constant times $Q_kU_k$ smaller windows. Counting pairs gives a square, provided that we can multiply the bounds for disjoint windows. Section~\ref{sec:prices} gives the product rule. For levels $k=1,2,\ldots$ the estimates use a small auxiliary parameter $\alpha>0$ and the recurrence
+\begin{equation}\label{eq:square}
+  E_1(\alpha)=4\alpha,\qquad
+  E_{k+1}(\alpha)=676^2\bigl(Q_kU_k E_k(\alpha)\bigr)^2 .
+\end{equation}
+Here $E_k$ is an upper estimate. The actual noise need not produce faults at a prescribed frequency. For sufficiently small $\alpha$, the squaring compensates for the growth of the windows and gives
+\begin{equation}\label{eq:error}
+  E_k(\alpha)\le (4\alpha)^{\,2^{k-2}+2^{(k-3)/2}}
+  \qquad(k\ge1).
+\end{equation}
+This is the exponent of (11.10) (\lean{Eleven.estimate1110}). The distinction between $\alpha$ and the noise level $\eps$ matters for the estimate on a ring (Section~\ref{sec:rings}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+ \fill[soft!50] (0,0) rectangle (100,40);
+ \foreach \i in {0,20,...,100} {\draw[gray!60] (\i,0)--(\i,40);}
+ \draw (0,0) rectangle (100,40);
+ % single island healed
+ \fill[warm] (27,8) rectangle (30,11);
+ \fill[softwarm] (25.5,11)--(31.5,11)--(29.2,17)--(27.8,17)--cycle;
+ \draw[<-,font=\footnotesize] (30.5,9.5)--(106,9.5) node[right]{small damage};
+ \draw[<-,font=\footnotesize] (31,14)--(106,14) node[right]{repair};
+ % two islands
+ \fill[warm] (65,19) rectangle (68,22);
+ \fill[warm] (73,23) rectangle (76,26);
+ \fill[pattern=north east lines,pattern color=warm] (60,26) rectangle (80,36);
+ \draw[warm] (60,26) rectangle (80,36);
+ \draw[<-,font=\footnotesize] (80.5,31)--(106,31) node[right]{damage of the next level};
+ \draw[->] (-4,0)--(-4,40) node[midway,left,font=\footnotesize]{time};
+ \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (20,-1.5)--(40,-1.5) node[midway,below=4pt,font=\footnotesize]{one colony};
+\end{tikzpicture}
+\caption{Damage and repair (schematic). A single isolated cluster is removed by the passage to the next level. Two nearby clusters with the required separation can leave damage at that level.}
+\label{fig:damage}
+\end{figure}
+
+Removing an island in the definition of higher-level damage creates a proof obligation. In the protected space-time window, the machine must still perform the update required by the next level. This includes cases where some of the original colony has been destroyed and cells with spurious addresses occupy the gap.
+
+\subsection{Self-organization}\label{sec:selforg}
+
+In the construction of 1986 the starting configuration already contained the infinite hierarchy of colonies. In the 2001 paper every cell starts in the same state, and the hierarchy builds itself. The cells of a level which do not yet belong to a colony are \emph{germ cells}. Groups of them, called germs, try to grow to the length of several colonies. A germ that succeeds turns into colonies, which are then the germ cells of the next level. Since a homogeneous row has no distinguished place, the first step must break the symmetry by coin tosses, and neighbouring germs must fight for the space between them. This fight is the subject of Sections~\ref{sec:obstruction} and~\ref{sec:growth}.
+
+The message is a colour. The initial row has this colour everywhere. The proof traces the colour of a cell through its ancestors and the hierarchy. For a reading at time $t$, choose a level $k$ whose allotted time for organization has elapsed. There are two contributions to the error.
+\begin{itemize}
+\item A suitable strip at level $k$ may have failed to organize in time. This possibility arises even without noise, since the construction uses coins. The failure probability decreases exponentially in $k^2$, while the logarithm of the allotted time grows at most quadratically in $k$. The choices of parameters yield the term $t^{-c}$.
+\item Damage on the route from that strip down to the observed cell may spoil the reading. The sum of the corresponding bounds is $O(\eps)$.
+\end{itemize}
